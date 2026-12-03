@@ -1,1001 +1,525 @@
+```html
 <!DOCTYPE html>
-<html lang="ko"><head><script>(function(){
-function slug(s){
-  try{return s.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').replace(/\s+/g,'-');}
-  catch(e){return s.trim().toLowerCase().replace(/[^a-z0-9\s_-]/g,'').replace(/\s+/g,'-');}
-}
-function findHashTarget(hash){
-  if(!hash||hash==='#')return null;
-  var raw=hash.charAt(0)==='#'?hash.slice(1):hash;
-  var dec=raw;
-  try{dec=decodeURIComponent(raw);}catch(e){}
-  var el=document.getElementById(raw)||document.getElementById(dec);
-  if(el)return el;
-  try{
-    if(typeof CSS!=='undefined'&&CSS.escape){
-      el=document.querySelector('[name="'+CSS.escape(raw)+'"]')||
-         document.querySelector('[name="'+CSS.escape(dec)+'"]');
-    }else{
-      var named=document.getElementsByName(raw);
-      if(named&&named.length>0)return named[0];
-    }
-  }catch(e){}
-  if(el)return el;
-  var targetSlug=slug(dec);
-  if(targetSlug){
-    var headings=document.querySelectorAll('h1,h2,h3,h4,h5,h6');
-    for(var i=0;i<headings.length;i++){
-      if(slug(headings[i].textContent||'')===targetSlug)return headings[i];
-    }
-  }
-  return null;
-}
-function getInPageHash(a,href){
-  if(href.charAt(0)==='#')return href;
-  try{
-    var u=new URL(href,window.location.href);
-    if(u.hash&&u.origin===window.location.origin&&u.pathname===window.location.pathname){
-      return u.hash;
-    }
-  }catch(e){}
-  return null;
-}
-function findAnchor(target){
-  var el=target instanceof Element?target:(target&&target.parentElement?target.parentElement:null);
-  return el&&typeof el.closest==='function'?el.closest('a'):null;
-}
-function configureAnchor(a){
-  var href=a.getAttribute('href');
-  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
-  if(getInPageHash(a,href)!==null)return;
-  var t=a.getAttribute('target');
-  if(!t||t.toLowerCase()!=='_blank'){a.setAttribute('target','_blank');}
-  if(!a.getAttribute('rel')){a.setAttribute('rel','noopener noreferrer');}
-}
-function configureAllAnchors(){
-  var anchors=document.querySelectorAll('a[href]');
-  for(var i=0;i<anchors.length;i++){configureAnchor(anchors[i]);}
-}
-if(document.readyState==='loading'){
-  document.addEventListener('DOMContentLoaded',configureAllAnchors,{once:true});
-}else{
-  configureAllAnchors();
-}
-document.addEventListener('click',function(event){
-  var a=findAnchor(event.target);
-  if(a)configureAnchor(a);
-},{capture:true});
-document.addEventListener('click',function(event){
-  if(event.defaultPrevented)return;
-  var a=findAnchor(event.target);
-  if(!a)return;
-  var href=a.getAttribute('href');
-  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
-  var hash=getInPageHash(a,href);
-  if(hash===null)return;
-  event.preventDefault();
-  if(hash==='#'){window.scrollTo({top:0,behavior:'smooth'});return;}
-  var targetEl=findHashTarget(hash);
-  if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});}
-});
-})();</script>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>세계지리 화석연료 순위 마스터 | 노선도 &amp; 클릭 퀴즈</title>
-  <!-- Tailwind CSS -->
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>화석 에너지 지하철 노선도 암기장</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Noto Sans KR & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&amp;family=Noto+Sans+KR:wght@400;500;700;900&amp;display=swap" rel="stylesheet">
-  <!-- Tone.js for crisp web audio sound effects (no external files needed) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     body {
-      font-family: 'Noto Sans KR', sans-serif;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #f8fafc;
       color: #0f172a;
-      -webkit-tap-highlight-color: transparent;
     }
 
-    .font-mono-num {
-      font-family: 'JetBrains Mono', monospace;
-    }
-
-    /* 애니메이션 효과 */
     @keyframes popIn {
-      0% { transform: scale(0.75); opacity: 0.3; }
-      70% { transform: scale(1.08); }
+      0% { transform: scale(0.93); opacity: 0.6; }
+      60% { transform: scale(1.03); }
       100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
-      20%, 60% { transform: translateX(-6px); }
-      40%, 80% { transform: translateX(6px); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
     }
-
-    @keyframes pulseRing {
-      0% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.45); }
-      70% { box-shadow: 0 0 0 10px rgba(14, 165, 233, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); }
-    }
-
-    .animate-pop {
-      animation: popIn 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-    }
-
     .animate-shake {
-      animation: shake 0.35s ease-in-out;
-    }
-
-    .animate-target-ring {
-      animation: pulseRing 1.8s infinite;
-    }
-
-    /* 커스텀 스크롤바 (모바일 노선도 가로 스크롤 시 깔끔하게) */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+      animation: shake 0.25s ease-in-out;
     }
   </style>
-<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.left-6{left:1.5rem}.right-6{right:1.5rem}.top-0{top:0px}.top-1\/2{top:50%}.z-0{z-index:0}.z-10{z-index:10}.z-30{z-index:30}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mt-1{margin-top:0.25rem}.mt-8{margin-top:2rem}.mb-0\.5{margin-bottom:0.125rem}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-2\.5{height:0.625rem}.h-8{height:2rem}.h-9{height:2.25rem}.max-h-\[88vh\]{max-height:88vh}.min-h-screen{min-height:100vh}.min-h-\[24px\]{min-height:24px}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.w-16{width:4rem}.max-w-3xl{max-width:48rem}.max-w-4xl{max-width:56rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.gap-1{gap:0.25rem}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-slate-100 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249 / var(--tw-divide-opacity, 1))}.self-start{align-self:flex-start}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-indigo-200{--tw-border-opacity:1;border-color:rgb(199 210 254 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-black\/25{background-color:rgb(0 0 0 / 0.25)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.bg-slate-200\/80{background-color:rgb(226 232 240 / 0.8)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/60{background-color:rgb(15 23 42 / 0.6)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/20{background-color:rgb(255 255 255 / 0.2)}.bg-amber-600{--tw-bg-opacity:1;background-color:rgb(217 119 6 / var(--tw-bg-opacity, 1))}.bg-sky-600{--tw-bg-opacity:1;background-color:rgb(2 132 199 / var(--tw-bg-opacity, 1))}.bg-slate-700{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-emerald-500{--tw-gradient-from:#10b981 var(--tw-gradient-from-position);--tw-gradient-to:rgb(16 185 129 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-teal-600{--tw-gradient-to:#0d9488 var(--tw-gradient-to-position)}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-3\.5{padding:0.875rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-\[10px\]{font-size:10px}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.uppercase{text-transform:uppercase}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9 / var(--tw-text-opacity, 1))}.text-emerald-50{--tw-text-opacity:1;color:rgb(236 253 245 / var(--tw-text-opacity, 1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229 / var(--tw-text-opacity, 1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.text-rose-500{--tw-text-opacity:1;color:rgb(244 63 94 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-white\/80{color:rgb(255 255 255 / 0.8)}.text-white\/85{color:rgb(255 255 255 / 0.85)}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.decoration-2{text-decoration-thickness:2px}.underline-offset-4{text-underline-offset:4px}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.placeholder\:font-normal::placeholder{font-weight:400}.placeholder\:text-slate-400::placeholder{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-50:hover{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-100:hover{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-700:hover{--tw-bg-opacity:1;background-color:rgb(67 56 202 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-300:hover{--tw-bg-opacity:1;background-color:rgb(203 213 225 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:text-slate-900:hover{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.focus\:border-indigo-600:focus{--tw-border-opacity:1;border-color:rgb(79 70 229 / var(--tw-border-opacity, 1))}.focus\:bg-white:focus{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-indigo-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(99 102 241 / var(--tw-ring-opacity, 1))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:w-auto{width:auto}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-end{align-items:flex-end}.sm\:items-center{align-items:center}.sm\:gap-3{gap:0.75rem}.sm\:gap-4{gap:1rem}.sm\:self-end{align-self:flex-end}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:p-7{padding:1.75rem}.sm\:px-7{padding-left:1.75rem;padding-right:1.75rem}.sm\:py-7{padding-top:1.75rem;padding-bottom:1.75rem}.sm\:text-left{text-align:left}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xs{font-size:0.75rem;line-height:1rem}}@media (min-width: 768px){.md\:block{display:block}.md\:flex{display:flex}.md\:w-28{width:7rem}.md\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}.md\:justify-between{justify-content:space-between}}</style></head>
-<body class="min-h-screen flex flex-col justify-between bg-slate-50 text-slate-900">
+</head>
+<body class="min-h-screen flex flex-col">
 
-  <!-- 상단 네비게이션 바 -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-black text-lg shadow-sm">
-          地
-        </div>
-        <div>
-          <h1 class="font-black text-base sm:text-lg tracking-tight text-slate-900 leading-tight">
-            화석연료 순위 퀴즈
-          </h1>
-          <p class="text-[11px] sm:text-xs text-slate-500 font-medium">
-            석탄 · 석유 · 천연가스 (생산 · 수출 · 수입)
-          </p>
-        </div>
-      </div>
+  <!-- Top Header & 3-Mode Switcher -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 sm:py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Brand / Title -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-black text-base shadow-xs">
+              🚇
+            </div>
+            <div>
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">
+                화석 에너지 지하철 노선도
+              </h1>
+              <p class="text-xs text-slate-500 font-medium">
+                석탄 · 석유 · 천연가스 / 생산 · 수출 · 수입 · 소비 순위 마스터
+              </p>
+            </div>
+          </div>
 
-      <!-- 우측 스코어 및 암기표 버튼 -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold">
-          <span class="text-slate-500">클리어</span>
-          <span id="scoreDisplay" class="font-mono-num text-indigo-600 text-sm sm:text-base">0</span>
-          <span class="text-slate-300">|</span>
-          <span class="text-slate-500">연속</span>
-          <span id="streakDisplay" class="font-mono-num text-amber-600 text-sm sm:text-base">0</span>
+          <!-- Mobile Completion Counter -->
+          <div id="mobileProgressBadge" class="md:hidden text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+            운행 완료 0 / 12
+          </div>
         </div>
 
-        <button id="openStudyModalBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white text-xs sm:text-sm font-bold transition flex items-center gap-1.5 shadow-sm">
-          <span>📖</span>
-          <span>암기표</span>
-        </button>
+        <!-- 3 Mode Tabs + Desktop Counter -->
+        <div class="flex items-center gap-2.5">
+          <div class="grid grid-cols-3 bg-slate-100 p-1 rounded-xl w-full md:w-auto border border-slate-200/80" role="tablist">
+            <button
+              id="tab-quiz"
+              onclick="setMode('quiz')"
+              class="mode-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-slate-900 shadow-xs"
+            >
+              🚇 지하철 모드
+            </button>
+            <button
+              id="tab-practice"
+              onclick="setMode('practice')"
+              class="mode-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900"
+            >
+              ✍️ 연습 모드
+            </button>
+            <button
+              id="tab-view"
+              onclick="setMode('view')"
+              class="mode-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900"
+            >
+              📋 전체 열람
+            </button>
+          </div>
+
+          <div id="desktopProgressBadge" class="hidden md:flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap">
+            <span>운행 완료</span>
+            <span id="completedCountText" class="text-emerald-600 font-black">0</span>
+            <span>/ 12</span>
+          </div>
+        </div>
       </div>
     </div>
   </header>
 
-  <!-- 메인 콘텐츠 영역 -->
-  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-5 sm:py-7 flex flex-col gap-5">
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 sm:py-7">
 
-    <!-- 게임 모드 선택 탭 -->
-    <section class="grid grid-cols-2 gap-2.5 bg-slate-200/80 p-1.5 rounded-2xl">
-      <button id="tabModeSubway" type="button" class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 bg-white text-slate-900 shadow-sm">
-        <span class="text-base">🚇</span>
-        <span>노선도 타이핑 모드</span>
-      </button>
-      <button id="tabModeClick" type="button" class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900">
-        <span class="text-base">👆</span>
-        <span>순위 클릭 선택 모드</span>
-      </button>
-    </section>
+    <!-- ===================================================================== -->
+    <!-- SUBWAY MODES (QUIZ & PRACTICE)                                        -->
+    <!-- ===================================================================== -->
+    <section id="subwaySection" class="space-y-5">
 
-    <!-- 자원 필터 & 문제 선택 바 -->
-    <section class="flex flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-2xl border border-slate-200 shadow-sm">
-      <div class="flex flex-wrap items-center gap-1.5" id="resourceFilterGroup">
-        <button data-filter="ALL" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition">
-          전체 랜덤 (9종)
-        </button>
-        <button data-filter="석탄" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
-          🪨 석탄
-        </button>
-        <button data-filter="석유" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
-          🛢️ 석유
-        </button>
-        <button data-filter="천연가스" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
-          🔥 천연가스
-        </button>
-      </div>
+      <!-- 2-Row Separate Selector Panel + Random Shuffle -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3.5">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+          <div class="space-y-2.5">
+            <!-- Row 1: 자원 선택 -->
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-extrabold text-slate-400 w-14 shrink-0">자원 선택</span>
+              <div class="flex flex-wrap items-center gap-1.5" id="resourceFilterGroup">
+                <button onclick="setResourceFilter('all')" data-res="all" class="res-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition">
+                  전체
+                </button>
+                <button onclick="setResourceFilter('석탄')" data-res="석탄" class="res-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition">
+                  ⚫ 석탄
+                </button>
+                <button onclick="setResourceFilter('석유')" data-res="석유" class="res-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition">
+                  🟢 석유
+                </button>
+                <button onclick="setResourceFilter('천연가스')" data-res="천연가스" class="res-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition">
+                  🔵 천연가스
+                </button>
+              </div>
+            </div>
 
-      <!-- 특정 주제 직접 고르기 드롭다운 -->
-      <div class="flex items-center gap-1.5 w-full sm:w-auto">
-        <select id="topicSelector" aria-label="문제 주제 직접 선택" class="w-full sm:w-auto bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-          <!-- JS로 9개 항목 자동 채움 -->
-        <option value="coal-prod">🪨 석탄 - 생산 (1~6위)</option><option value="coal-exp">🚢 석탄 - 수출 (1~6위)</option><option value="coal-imp">🏭 석탄 - 수입 (1~4위)</option><option value="oil-prod">🛢️ 석유 - 생산 (1~7위)</option><option value="oil-exp">⛽ 석유 - 수출 (1~4위)</option><option value="oil-imp">🚗 석유 - 수입 (1~4위)</option><option value="gas-prod">🔥 천연가스 - 생산 (1~6위)</option><option value="gas-exp">🛳️ 천연가스 - 수출 (1~6위)</option><option value="gas-imp">🏠 천연가스 - 수입 (1~6위)</option></select>
-        <button id="nextQuestionTopBtn" type="button" class="shrink-0 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs transition border border-indigo-200" title="다른 문제로 건너뛰기">
-          문제 변경 ↻
-        </button>
-      </div>
-    </section>
+            <!-- Row 2: 지표 선택 -->
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-extrabold text-slate-400 w-14 shrink-0">지표 선택</span>
+              <div class="flex flex-wrap items-center gap-1.5" id="metricFilterGroup">
+                <button onclick="setMetricFilter('all')" data-met="all" class="met-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition">
+                  전체
+                </button>
+                <button onclick="setMetricFilter('생산')" data-met="생산" class="met-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition">
+                  생산
+                </button>
+                <button onclick="setMetricFilter('수출')" data-met="수출" class="met-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition">
+                  수출
+                </button>
+                <button onclick="setMetricFilter('수입')" data-met="수입" class="met-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition">
+                  수입
+                </button>
+                <button onclick="setMetricFilter('소비')" data-met="소비" class="met-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition">
+                  소비
+                </button>
+              </div>
+            </div>
+          </div>
 
-    <!-- 문제 타이틀 카드 -->
-    <section id="questionHeaderCard" class="rounded-2xl p-5 sm:p-6 text-white shadow-md transition-colors duration-300 bg-slate-800">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-        <span id="questionBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-white/20 backdrop-blur-sm">🪨 석탄 1호선 (생산량)</span>
-        <span id="questionProgressText" class="font-mono-num text-xs sm:text-sm font-bold bg-black/25 px-3 py-1 rounded-full">0 / 6 개통</span>
-      </div>
-
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-        <div>
-          <h2 id="questionTitle" class="text-2xl sm:text-3xl font-black tracking-tight">석탄 — 생산량 순위 (1위~6위)</h2>
-          <p id="questionSubtitle" class="text-xs sm:text-sm text-white/85 mt-1 font-medium">순서에 상관없이 6개 역(국가) 이름을 모두 입력해 노선을 개통하세요!</p>
+          <!-- Random Sequence Toggle / Shuffle Controls -->
+          <div class="flex flex-wrap items-center gap-2 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100">
+            <button
+              id="btnRandomOrder"
+              onclick="toggleRandomOrder()"
+              class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold border transition flex items-center gap-2 shadow-2xs bg-slate-50 text-slate-800 border-slate-300 hover:bg-slate-100"
+            >
+              <span>🎲</span>
+              <span id="btnRandomOrderLabel">랜덤 순서</span>
+            </button>
+            <button
+              id="btnReshuffle"
+              onclick="reshuffleRoutes()"
+              class="hidden px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition"
+              title="노선 순서를 다시 섞습니다"
+            >
+              다시 섞기
+            </button>
+          </div>
         </div>
 
-        <!-- 노선도 모드 전용: 자유 입력 vs 1위부터 순서대로 토글 -->
-        <div id="subwayOrderOptionBox" class="flex items-center gap-1.5 bg-black/25 p-1 rounded-xl self-start sm:self-end">
-          <button id="btnOrderAny" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-slate-900 transition">
-            자유 순서(노선도식)
-          </button>
-          <button id="btnOrderStrict" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-white/80 hover:text-white transition">
-            1위부터 차례대로
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- MODE 1: 지하철 노선도 타이핑 게임 영역 -->
-    <!-- =================================================================== -->
-    <section id="subwayModeContainer" class="flex flex-col gap-5">
-
-      <!-- 지하철 노선도 트랙 시각화 카드 -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm overflow-hidden">
-        <div class="flex items-center justify-between mb-4">
-          <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">SUBWAY RANKING LINE</span>
-          <span id="subwayHintBanner" class="text-xs font-bold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200 hidden">
-            💡 힌트: ㅈㄱ
-          </span>
-        </div>
-
-        <!-- 노선도 역(Station) 리스트 (반응형: 모바일은 2열/세로 연결, 데스크탑은 가로 연결 노선도) -->
-        <div class="relative py-2">
-          <!-- 데스크탑 가로 연결선 -->
-          <div id="subwayTrackLine" class="hidden md:block absolute top-1/2 left-6 right-6 h-2.5 -translate-y-1/2 rounded-full z-0 transition-colors duration-300 bg-slate-700"></div>
-
-          <div id="subwayStationsGrid" class="relative z-10 grid grid-cols-2 sm:grid-cols-3 md:flex md:flex-row md:justify-between md:items-center gap-3 sm:gap-4">
-            <div class="flex flex-col items-center">
-              <div class="w-full md:w-28 py-3 px-2 rounded-2xl border-2 border-slate-300 bg-slate-50 flex flex-col items-center justify-center text-center transition-all">
-                <span class="text-[10px] font-mono-num font-extrabold text-slate-400 mb-0.5">1위</span>
-                <span class="text-sm sm:text-base font-black text-slate-300">?</span>
-              </div>
-            </div>
-          
-            <div class="flex flex-col items-center">
-              <div class="w-full md:w-28 py-3 px-2 rounded-2xl border-2 border-slate-300 bg-slate-50 flex flex-col items-center justify-center text-center transition-all">
-                <span class="text-[10px] font-mono-num font-extrabold text-slate-400 mb-0.5">2위</span>
-                <span class="text-sm sm:text-base font-black text-slate-300">?</span>
-              </div>
-            </div>
-          
-            <div class="flex flex-col items-center">
-              <div class="w-full md:w-28 py-3 px-2 rounded-2xl border-2 border-slate-300 bg-slate-50 flex flex-col items-center justify-center text-center transition-all">
-                <span class="text-[10px] font-mono-num font-extrabold text-slate-400 mb-0.5">3위</span>
-                <span class="text-sm sm:text-base font-black text-slate-300">?</span>
-              </div>
-            </div>
-          
-            <div class="flex flex-col items-center">
-              <div class="w-full md:w-28 py-3 px-2 rounded-2xl border-2 border-slate-300 bg-slate-50 flex flex-col items-center justify-center text-center transition-all">
-                <span class="text-[10px] font-mono-num font-extrabold text-slate-400 mb-0.5">4위</span>
-                <span class="text-sm sm:text-base font-black text-slate-300">?</span>
-              </div>
-            </div>
-          
-            <div class="flex flex-col items-center">
-              <div class="w-full md:w-28 py-3 px-2 rounded-2xl border-2 border-slate-300 bg-slate-50 flex flex-col items-center justify-center text-center transition-all">
-                <span class="text-[10px] font-mono-num font-extrabold text-slate-400 mb-0.5">5위</span>
-                <span class="text-sm sm:text-base font-black text-slate-300">?</span>
-              </div>
-            </div>
-          
-            <div class="flex flex-col items-center">
-              <div class="w-full md:w-28 py-3 px-2 rounded-2xl border-2 border-slate-300 bg-slate-50 flex flex-col items-center justify-center text-center transition-all">
-                <span class="text-[10px] font-mono-num font-extrabold text-slate-400 mb-0.5">6위</span>
-                <span class="text-sm sm:text-base font-black text-slate-300">?</span>
-              </div>
-            </div>
+        <!-- Filtered / Shuffled Route Pills Bar -->
+        <div class="pt-2.5 border-t border-slate-100 space-y-2">
+          <div class="flex items-center justify-between">
+            <span id="routeListStatusLabel" class="text-xs font-bold text-slate-500">
+              선택된 노선 목록 (기본 순서)
+            </span>
+            <span id="modeBannerText" class="text-xs font-medium text-slate-500 hidden sm:inline">
+              1위역부터 종착역까지 순서대로 입력하고 Enter 또는 정확히 입력해 통과하세요!
+            </span>
+          </div>
+          <div id="routePillsContainer" class="flex flex-wrap gap-2">
+            <!-- Dynamically rendered route pills -->
           </div>
         </div>
       </div>
 
-      <!-- 국가명 입력 폼 및 컨트롤 버튼 -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col gap-3">
-        <form id="subwayInputForm" class="flex gap-2" autocomplete="off">
-          <input id="countryTextInput" type="text" placeholder="국가명을 입력하세요 (예: 중국, 호주, 사우디아라비아...)" class="flex-1 bg-slate-50 border-2 border-slate-300 focus:border-indigo-600 focus:bg-white rounded-xl px-4 py-3 text-sm sm:text-base font-bold text-slate-900 placeholder:text-slate-400 placeholder:font-normal focus:outline-none transition">
-          <button type="submit" class="px-5 sm:px-7 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-black text-sm sm:text-base shadow-sm transition shrink-0">
-            입력
-          </button>
-        </form>
-
-        <!-- 상태 메시지 피드백 -->
-        <div id="subwayFeedbackMsg" class="min-h-[24px] text-xs sm:text-sm font-bold text-slate-500 flex items-center gap-1.5">
-          <span>⌨️</span>
-          <span>유의어 자동 인식 지원 (예: 호주/오스트레일리아, 한국/대한민국, 남아공/남아프리카공화국)</span>
-        </div>
-
-        <!-- 하단 보조 버튼들 -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-          <div class="flex items-center gap-2">
-            <button id="subwayHintBtn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-bold text-xs sm:text-sm transition active:scale-95">
-              💡 초성 힌트
-            </button>
-            <button id="subwayGiveUpBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs sm:text-sm transition active:scale-95">
-              🏳️ 정답 공개
-            </button>
+      <!-- Active Subway Route Board -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <!-- Route Top Signboard -->
+        <div id="routeHeaderBar" class="px-5 py-4 sm:px-6 sm:py-5 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 transition-colors duration-300" style="background-color: #334155;">
+          <div class="flex items-center gap-3.5">
+            <div id="routeBadgeIcon" class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-xs border border-white/25 flex items-center justify-center text-2xl shadow-inner shrink-0">
+              ⚫
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="routeResourceTag" class="text-xs font-extrabold px-2.5 py-0.5 rounded-md bg-white/20 text-white">
+                  석탄 노선
+                </span>
+                <span id="routeMetricTag" class="text-xs font-extrabold px-2.5 py-0.5 rounded-md bg-black/20 text-white">
+                  생산 부문
+                </span>
+                <span id="routeStationCount" class="text-xs font-medium text-white/85">
+                  총 6개 역 (1위 ~ 6위)
+                </span>
+              </div>
+              <h2 id="routeTitle" class="text-xl sm:text-2xl font-black tracking-tight mt-1">
+                석탄 · 생산 순위
+              </h2>
+            </div>
           </div>
 
-          <button id="subwayNextBtn" type="button" class="hidden px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm shadow-md transition animate-pop">
-            다음 문제로 이동 ➔
+          <!-- Per-Line Action Controls -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="btnChoseong"
+              onclick="toggleChoseongHint()"
+              class="px-3 py-2 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/20 transition flex items-center gap-1.5"
+            >
+              <span>💡</span>
+              <span id="btnChoseongLabel">초성 힌트</span>
+            </button>
+            <button
+              id="btnReveal"
+              onclick="toggleRevealAll()"
+              class="px-3 py-2 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/20 transition flex items-center gap-1.5"
+            >
+              <span>👁️</span>
+              <span id="btnRevealLabel">정답 공개</span>
+            </button>
+            <button
+              onclick="resetCurrentRoute()"
+              class="px-3 py-2 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/20 transition flex items-center gap-1.5"
+            >
+              <span>🔄</span>
+              <span>초기화</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress Strip -->
+        <div class="bg-slate-50 px-5 py-2.5 border-b border-slate-200 flex items-center justify-between text-xs">
+          <div class="flex items-center gap-2 font-semibold text-slate-600">
+            <span>현재 노선 진행률:</span>
+            <span id="routeProgressText" class="font-extrabold text-slate-900">0 / 6 역 통과</span>
+          </div>
+          <div class="w-32 sm:w-48 h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div id="routeProgressFill" class="h-full transition-all duration-300 rounded-full" style="width: 0%; background-color: #334155;"></div>
+          </div>
+        </div>
+
+        <!-- Subway Track & Station Nodes -->
+        <div class="p-5 sm:p-8">
+          <div id="subwayStationsWrapper" class="relative">
+            <!-- Dynamically rendered stations -->
+          </div>
+
+          <!-- Completion Banner -->
+          <div id="completionBanner" class="hidden mt-6 p-4 sm:p-5 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row items-center justify-between gap-4 animate-pop">
+            <div class="flex items-center gap-3 text-center sm:text-left">
+              <div class="w-11 h-11 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xl font-bold shrink-0 shadow-xs">
+                🎉
+              </div>
+              <div>
+                <h3 id="completionTitle" class="text-base font-extrabold text-emerald-950">
+                  운행 완료! 석탄 · 생산 노선 완주
+                </h3>
+                <p class="text-xs sm:text-sm text-emerald-800 font-medium mt-0.5">
+                  1위역부터 종착역까지 모든 순위를 정확하게 통과했습니다.
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 w-full sm:w-auto justify-center">
+              <button
+                onclick="resetCurrentRoute()"
+                class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-800 border border-emerald-300 hover:bg-emerald-100 transition"
+              >
+                다시 풀기
+              </button>
+              <button
+                onclick="goToNextRoute()"
+                class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs transition flex items-center gap-1.5"
+              >
+                <span>다음 노선 이동</span>
+                <span>→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Navigation Footer -->
+        <div class="bg-slate-50 px-5 py-3.5 border-t border-slate-200 flex items-center justify-between">
+          <button
+            onclick="goToPrevRoute()"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 transition"
+          >
+            ← 이전 노선
+          </button>
+          <span class="text-xs text-slate-400 hidden sm:inline">
+            Tip: '사우디' / '사우디아라비아', '한국' / '대한민국', '호주' / '오스트레일리아' 모두 인정됩니다.
+          </span>
+          <button
+            onclick="goToNextRoute()"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-slate-800 hover:bg-slate-900 transition"
+          >
+            다음 노선 →
           </button>
         </div>
       </div>
     </section>
 
-    <!-- =================================================================== -->
-    <!-- MODE 2: 순위 클릭 선택 게임 영역 -->
-    <!-- =================================================================== -->
-    <section id="clickModeContainer" class="hidden flex-col gap-5">
-
-      <!-- 상단: 1위 ~ N위 순위 슬롯 보드 -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-        <div class="flex items-center justify-between mb-3">
-          <span class="text-xs font-bold text-slate-500">
-            🎯 현재 찾아야 할 순위: <strong id="clickCurrentTargetBadge" class="text-indigo-600 text-sm">1위</strong>
-          </span>
-          <span class="text-xs font-bold text-rose-500">
-            오답 횟수: <span id="clickMistakeCount" class="font-mono-num">0</span>회
-          </span>
-        </div>
-
-        <div id="clickRankSlotsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
-          <!-- JS로 1위~N위 빈 슬롯 렌더링 -->
-        </div>
-      </div>
-
-      <!-- 하단: 섞여 있는 국가 보기 카드 선택지 -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col gap-4">
-        <div class="flex items-center justify-between">
-          <h3 class="text-xs sm:text-sm font-extrabold text-slate-700">
-            아래 보기에서 <span id="clickPromptRankText" class="text-indigo-600 underline decoration-2 underline-offset-4">1위</span> 국가를 클릭하세요
-          </h3>
-          <span id="clickHintBadge" class="hidden text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
-            💡 초성: ㅁㄱ
-          </span>
-        </div>
-
-        <div id="clickOptionsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-3">
-          <!-- JS로 셔플된 국가 버튼 렌더링 -->
-        </div>
-
-        <!-- 하단 컨트롤 버튼 -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
-          <div class="flex items-center gap-2">
-            <button id="clickHintBtn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-bold text-xs sm:text-sm transition active:scale-95">
-              💡 다음 순위 초성
-            </button>
-            <button id="clickResetBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs sm:text-sm transition active:scale-95">
-              ↺ 현재 문제 초기화
+    <!-- ===================================================================== -->
+    <!-- FULL REFERENCE VIEW MODE (전체 열람 모드)                              -->
+    <!-- ===================================================================== -->
+    <section id="viewSection" class="hidden space-y-6">
+      <!-- Search & Country Highlighter Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">
+              전체 노선도 한눈에 보기 (석탄 · 석유 · 천연가스)
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              아래 국가 버튼을 클릭하거나 검색하면 해당 국가가 등장하는 모든 노선과 순위가 밝은 노란색으로 강조됩니다.
+            </p>
+          </div>
+          <div class="relative w-full sm:w-64">
+            <input
+              id="highlightSearchInput"
+              type="text"
+              placeholder="국가명 검색 (예: 미국, 호주)"
+              oninput="handleHighlightSearch(this.value)"
+              class="w-full pl-9 pr-8 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-800 focus:border-transparent"
+            />
+            <span class="absolute left-3 top-2.5 text-slate-400 text-sm">🔍</span>
+            <button
+              id="clearHighlightBtn"
+              onclick="clearHighlight()"
+              class="hidden absolute right-2.5 top-2 text-xs font-bold text-slate-400 hover:text-slate-700 px-1 py-0.5"
+            >
+              ✕
             </button>
           </div>
-
-          <button id="clickNextBtn" type="button" class="hidden px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm shadow-md transition animate-pop">
-            다음 문제로 이동 ➔
-          </button>
         </div>
+
+        <!-- Quick Country Filter Chips -->
+        <div id="quickCountryChips" class="flex flex-wrap gap-1.5 pt-1">
+          <!-- Dynamically populated unique countries -->
+        </div>
+      </div>
+
+      <!-- 3 Resource Sections Grid -->
+      <div id="fullReferenceContainer" class="space-y-6">
+        <!-- Dynamically rendered full reference cards -->
       </div>
     </section>
-
-    <!-- 클리어 축하 배너 (공통) -->
-    <div id="clearCelebrationBanner" class="hidden rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white p-4 sm:p-5 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-3 animate-pop">
-      <div class="flex items-center gap-3 text-center sm:text-left">
-        <span class="text-3xl">🎉</span>
-        <div>
-          <h4 id="clearBannerTitle" class="font-black text-base sm:text-lg">완벽합니다! 노선을 모두 개통했습니다!</h4>
-          <p id="clearBannerDesc" class="text-xs sm:text-sm text-emerald-50 font-medium">순위를 완벽하게 기억하고 계시네요.</p>
-        </div>
-      </div>
-      <button id="bannerNextBtn" type="button" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-white text-emerald-700 hover:bg-emerald-50 font-black text-sm shadow transition shrink-0">
-        다음 문제 풀기 ➔
-      </button>
-    </div>
 
   </main>
 
-  <!-- 푸터 -->
-  <footer class="bg-white border-t border-slate-200 py-4 px-4 mt-8">
-    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <p>세계지리 학습용 화석연료(석탄·석유·천연가스) 순위 마스터 게임</p>
-      <div class="flex items-center gap-3">
-        <button id="copySourceBtn" type="button" class="text-indigo-600 hover:underline font-bold">
-          📋 GitHub용 전체 HTML 코드 복사
-        </button>
-        <span id="copyStatusToast" class="hidden text-emerald-600 font-bold">복사 완료!</span>
-      </div>
-    </div>
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400">
+    화석 에너지 자원 순위 암기 시스템 · 석탄 · 석유 · 천연가스 / 생산 · 수출 · 수입 · 소비
   </footer>
 
-  <!-- =================================================================== -->
-  <!-- 데이터 암기표 모달 (Study Sheet) -->
-  <!-- =================================================================== -->
-  <div id="studyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden animate-pop">
-      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-        <div class="flex items-center gap-2">
-          <span class="text-xl">📖</span>
-          <h3 class="font-black text-lg text-slate-900">화석연료 순위 한눈에 보기 (암기표)</h3>
-        </div>
-        <button id="closeStudyModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold flex items-center justify-center">
-          ✕
-        </button>
-      </div>
-
-      <div id="studySheetContent" class="p-5 sm:p-6 overflow-y-auto space-y-6">
-          <div class="border border-slate-200 rounded-2xl overflow-hidden">
-            <div class="bg-slate-800 text-white px-4 py-2.5 font-black text-sm flex items-center justify-between">
-              <span>🪨 석탄 순위 정리</span>
-              <span class="text-xs font-medium text-white/80">1위부터 순서대로</span>
-            </div>
-            <div class="divide-y divide-slate-100 bg-white">
-              
-                <div class="p-3.5 flex flex-col sm:flex-row sm:items-center gap-2">
-                  <span class="w-16 shrink-0 font-extrabold text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-center">
-                    생산
-                  </span>
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">1위</span>
-                        <span>중국</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">2위</span>
-                        <span>인도</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">3위</span>
-                        <span>인도네시아</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">4위</span>
-                        <span>미국</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">5위</span>
-                        <span>호주</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">6위</span>
-                        <span>러시아</span>
-                      </span>
-                    
-                  </div>
-                </div>
-              
-                <div class="p-3.5 flex flex-col sm:flex-row sm:items-center gap-2">
-                  <span class="w-16 shrink-0 font-extrabold text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-center">
-                    수출
-                  </span>
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">1위</span>
-                        <span>인도네시아</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">2위</span>
-                        <span>호주</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">3위</span>
-                        <span>러시아</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">4위</span>
-                        <span>미국</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">5위</span>
-                        <span>몽골</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">6위</span>
-                        <span>남아공</span>
-                      </span>
-                    
-                  </div>
-                </div>
-              
-                <div class="p-3.5 flex flex-col sm:flex-row sm:items-center gap-2">
-                  <span class="w-16 shrink-0 font-extrabold text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-center">
-                    수입
-                  </span>
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">1위</span>
-                        <span>중국</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">2위</span>
-                        <span>인도</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">3위</span>
-                        <span>일본</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">4위</span>
-                        <span>한국</span>
-                      </span>
-                    
-                  </div>
-                </div>
-              
-            </div>
-          </div>
-        
-          <div class="border border-slate-200 rounded-2xl overflow-hidden">
-            <div class="bg-amber-600 text-white px-4 py-2.5 font-black text-sm flex items-center justify-between">
-              <span>🛢️ 석유 순위 정리</span>
-              <span class="text-xs font-medium text-white/80">1위부터 순서대로</span>
-            </div>
-            <div class="divide-y divide-slate-100 bg-white">
-              
-                <div class="p-3.5 flex flex-col sm:flex-row sm:items-center gap-2">
-                  <span class="w-16 shrink-0 font-extrabold text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-center">
-                    생산
-                  </span>
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">1위</span>
-                        <span>미국</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">2위</span>
-                        <span>러시아</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">3위</span>
-                        <span>사우디아라비아</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">4위</span>
-                        <span>캐나다</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">5위</span>
-                        <span>이란</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">6위</span>
-                        <span>이라크</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">7위</span>
-                        <span>중국</span>
-                      </span>
-                    
-                  </div>
-                </div>
-              
-                <div class="p-3.5 flex flex-col sm:flex-row sm:items-center gap-2">
-                  <span class="w-16 shrink-0 font-extrabold text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-center">
-                    수출
-                  </span>
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">1위</span>
-                        <span>미국</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">2위</span>
-                        <span>사우디아라비아</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">3위</span>
-                        <span>러시아</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">4위</span>
-                        <span>캐나다</span>
-                      </span>
-                    
-                  </div>
-                </div>
-              
-                <div class="p-3.5 flex flex-col sm:flex-row sm:items-center gap-2">
-                  <span class="w-16 shrink-0 font-extrabold text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-center">
-                    수입
-                  </span>
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">1위</span>
-                        <span>중국</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">2위</span>
-                        <span>미국</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">3위</span>
-                        <span>인도</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">4위</span>
-                        <span>일본</span>
-                      </span>
-                    
-                  </div>
-                </div>
-              
-            </div>
-          </div>
-        
-          <div class="border border-slate-200 rounded-2xl overflow-hidden">
-            <div class="bg-sky-600 text-white px-4 py-2.5 font-black text-sm flex items-center justify-between">
-              <span>🔥 천연가스 순위 정리</span>
-              <span class="text-xs font-medium text-white/80">1위부터 순서대로</span>
-            </div>
-            <div class="divide-y divide-slate-100 bg-white">
-              
-                <div class="p-3.5 flex flex-col sm:flex-row sm:items-center gap-2">
-                  <span class="w-16 shrink-0 font-extrabold text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-center">
-                    생산
-                  </span>
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">1위</span>
-                        <span>미국</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">2위</span>
-                        <span>러시아</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">3위</span>
-                        <span>이란</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">4위</span>
-                        <span>중국</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">5위</span>
-                        <span>캐나다</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">6위</span>
-                        <span>카타르</span>
-                      </span>
-                    
-                  </div>
-                </div>
-              
-                <div class="p-3.5 flex flex-col sm:flex-row sm:items-center gap-2">
-                  <span class="w-16 shrink-0 font-extrabold text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-center">
-                    수출
-                  </span>
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">1위</span>
-                        <span>미국</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">2위</span>
-                        <span>카타르</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">3위</span>
-                        <span>러시아</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">4위</span>
-                        <span>노르웨이</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">5위</span>
-                        <span>호주</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">6위</span>
-                        <span>캐나다</span>
-                      </span>
-                    
-                  </div>
-                </div>
-              
-                <div class="p-3.5 flex flex-col sm:flex-row sm:items-center gap-2">
-                  <span class="w-16 shrink-0 font-extrabold text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-center">
-                    수입
-                  </span>
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">1위</span>
-                        <span>중국</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">2위</span>
-                        <span>독일</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">3위</span>
-                        <span>일본</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">4위</span>
-                        <span>미국</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">5위</span>
-                        <span>멕시코</span>
-                      </span>
-                    <span class="text-slate-300 text-xs">➔</span>
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">6위</span>
-                        <span>이탈리아</span>
-                      </span>
-                    
-                  </div>
-                </div>
-              
-            </div>
-          </div>
-        </div>
-
-      <div class="px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex justify-end">
-        <button id="closeStudyModalBottomBtn" type="button" class="px-5 py-2 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800">
-          닫고 퀴즈 계속하기
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- =================================================================== -->
-  <!-- 자바스크립트 로직 -->
-  <!-- =================================================================== -->
   <script>
-    /**
-     * 1. 핵심 출제 데이터셋 (사용자 제공 기준 100% 반영)
-     */
-    const QUIZ_DATA = [
+    // =========================================================================
+    // 1. EXACT DATASET (Strictly matching user's 12 lists, clean naming)
+    // =========================================================================
+    const ROUTES_DATA = [
+      // 석탄 (Coal) - #334155
       {
         id: 'coal-prod',
         resource: '석탄',
-        type: '생산',
-        lineName: '석탄 1호선 (생산량)',
-        theme: {
-          bg: 'bg-slate-800',
-          track: 'bg-slate-700',
-          badgeText: 'text-slate-800',
-          stationActive: 'bg-slate-800 border-slate-800 text-white',
-          ring: 'ring-slate-400',
-          icon: '🪨'
-        },
-        countries: ['중국', '인도', '인도네시아', '미국', '호주', '러시아']
+        metric: '생산',
+        icon: '⚫',
+        color: '#334155',
+        stations: ['중국', '인도', '인도네시아', '미국', '호주', '러시아']
       },
       {
         id: 'coal-exp',
         resource: '석탄',
-        type: '수출',
-        lineName: '석탄 2호선 (수출량)',
-        theme: {
-          bg: 'bg-zinc-800',
-          track: 'bg-zinc-700',
-          badgeText: 'text-zinc-800',
-          stationActive: 'bg-zinc-800 border-zinc-800 text-white',
-          ring: 'ring-zinc-400',
-          icon: '🚢'
-        },
-        countries: ['인도네시아', '호주', '러시아', '미국', '몽골', '남아공']
+        metric: '수출',
+        icon: '⚫',
+        color: '#334155',
+        stations: ['인도네시아', '호주', '러시아', '미국', '몽골', '남아공']
       },
       {
         id: 'coal-imp',
         resource: '석탄',
-        type: '수입',
-        lineName: '석탄 3호선 (수입량)',
-        theme: {
-          bg: 'bg-stone-800',
-          track: 'bg-stone-700',
-          badgeText: 'text-stone-800',
-          stationActive: 'bg-stone-800 border-stone-800 text-white',
-          ring: 'ring-stone-400',
-          icon: '🏭'
-        },
-        countries: ['중국', '인도', '일본', '한국']
+        metric: '수입',
+        icon: '⚫',
+        color: '#334155',
+        stations: ['중국', '인도', '일본', '대한민국']
       },
+      {
+        id: 'coal-cons',
+        resource: '석탄',
+        metric: '소비',
+        icon: '⚫',
+        color: '#334155',
+        stations: ['중국', '인도', '미국', '일본', '인도네시아', '러시아']
+      },
+
+      // 석유 (Petroleum) - #059669
       {
         id: 'oil-prod',
         resource: '석유',
-        type: '생산',
-        lineName: '석유 1호선 (생산량)',
-        theme: {
-          bg: 'bg-amber-600',
-          track: 'bg-amber-500',
-          badgeText: 'text-amber-700',
-          stationActive: 'bg-amber-600 border-amber-600 text-white',
-          ring: 'ring-amber-300',
-          icon: '🛢️'
-        },
-        countries: ['미국', '러시아', '사우디아라비아', '캐나다', '이란', '이라크', '중국']
+        metric: '생산',
+        icon: '🟢',
+        color: '#059669',
+        stations: ['미국', '러시아', '사우디아라비아', '캐나다', '이란', '이라크', '중국']
       },
       {
         id: 'oil-exp',
         resource: '석유',
-        type: '수출',
-        lineName: '석유 2호선 (수출량)',
-        theme: {
-          bg: 'bg-orange-600',
-          track: 'bg-orange-500',
-          badgeText: 'text-orange-700',
-          stationActive: 'bg-orange-600 border-orange-600 text-white',
-          ring: 'ring-orange-300',
-          icon: '⛽'
-        },
-        countries: ['미국', '사우디아라비아', '러시아', '캐나다']
+        metric: '수출',
+        icon: '🟢',
+        color: '#059669',
+        stations: ['미국', '사우디아라비아', '러시아', '캐나다']
       },
       {
         id: 'oil-imp',
         resource: '석유',
-        type: '수입',
-        lineName: '석유 3호선 (수입량)',
-        theme: {
-          bg: 'bg-yellow-600',
-          track: 'bg-yellow-500',
-          badgeText: 'text-yellow-800',
-          stationActive: 'bg-yellow-600 border-yellow-600 text-white',
-          ring: 'ring-yellow-300',
-          icon: '🚗'
-        },
-        countries: ['중국', '미국', '인도', '일본']
+        metric: '수입',
+        icon: '🟢',
+        color: '#059669',
+        stations: ['중국', '미국', '인도', '일본']
       },
+      {
+        id: 'oil-cons',
+        resource: '석유',
+        metric: '소비',
+        icon: '🟢',
+        color: '#059669',
+        stations: ['미국', '중국', '인도', '사우디아라비아', '러시아', '일본']
+      },
+
+      // 천연가스 (Natural Gas) - #2563eb
       {
         id: 'gas-prod',
         resource: '천연가스',
-        type: '생산',
-        lineName: '천연가스 1호선 (생산량)',
-        theme: {
-          bg: 'bg-sky-600',
-          track: 'bg-sky-500',
-          badgeText: 'text-sky-700',
-          stationActive: 'bg-sky-600 border-sky-600 text-white',
-          ring: 'ring-sky-300',
-          icon: '🔥'
-        },
-        countries: ['미국', '러시아', '이란', '중국', '캐나다', '카타르']
+        metric: '생산',
+        icon: '🔵',
+        color: '#2563eb',
+        stations: ['미국', '러시아', '이란', '중국', '캐나다', '카타르']
       },
       {
         id: 'gas-exp',
         resource: '천연가스',
-        type: '수출',
-        lineName: '천연가스 2호선 (수출량)',
-        theme: {
-          bg: 'bg-teal-600',
-          track: 'bg-teal-500',
-          badgeText: 'text-teal-700',
-          stationActive: 'bg-teal-600 border-teal-600 text-white',
-          ring: 'ring-teal-300',
-          icon: '🛳️'
-        },
-        countries: ['미국', '카타르', '러시아', '노르웨이', '호주', '캐나다']
+        metric: '수출',
+        icon: '🔵',
+        color: '#2563eb',
+        stations: ['미국', '카타르', '러시아', '노르웨이', '호주', '캐나다']
       },
       {
         id: 'gas-imp',
         resource: '천연가스',
-        type: '수입',
-        lineName: '천연가스 3호선 (수입량)',
-        theme: {
-          bg: 'bg-cyan-700',
-          track: 'bg-cyan-600',
-          badgeText: 'text-cyan-800',
-          stationActive: 'bg-cyan-700 border-cyan-700 text-white',
-          ring: 'ring-cyan-300',
-          icon: '🏠'
-        },
-        countries: ['중국', '독일', '일본', '미국', '멕시코', '이탈리아']
+        metric: '수입',
+        icon: '🔵',
+        color: '#2563eb',
+        stations: ['중국', '독일', '일본', '미국', '멕시코', '이탈리아']
+      },
+      {
+        id: 'gas-cons',
+        resource: '천연가스',
+        metric: '소비',
+        icon: '🔵',
+        color: '#2563eb',
+        stations: ['미국', '러시아', '중국', '이란', '캐나다', '사우디아라비아']
       }
     ];
 
-    // 유의어 사전 (입력 편의를 위해 정규화 매핑)
     const COUNTRY_ALIASES = {
-      '오스트레일리아': '호주',
-      '호주': '호주',
-      '남아프리카공화국': '남아공',
-      '남아프리카 공화국': '남아공',
-      '남아공': '남아공',
-      '대한민국': '한국',
-      '한국': '한국',
-      '사우디': '사우디아라비아',
-      '사우디아라비아': '사우디아라비아',
-      '미합중국': '미국',
-      '미국': '미국',
-      '중화인민공화국': '중국',
-      '중국': '중국',
-      '인니': '인도네시아',
-      '인도네시아': '인도네시아',
-      '러시아연방': '러시아',
-      '러시아': '러시아'
+      '사우디아라비아': ['사우디아라비아', '사우디'],
+      '대한민국': ['대한민국', '한국', '남한'],
+      '호주': ['호주', '오스트레일리아'],
+      '남아공': ['남아공', '남아프리카공화국', '남아프리카']
     };
 
-    // 클릭 모드용 함정(오답) 보기 국가 풀
-    const DISTRACTOR_COUNTRIES = [
-      '브라질', '영국', '프랑스', '베네수엘라', '쿠웨이트',
-      '아랍에미리트', '나이지리아', '베트남', '카자흐스탄', '폴란드', '알제리', '터키(튀르키예)'
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    let state = {
+      mode: 'quiz', // 'quiz' | 'practice' | 'view'
+      selectedResource: 'all', // 'all' | '석탄' | '석유' | '천연가스'
+      selectedMetric: 'all',   // 'all' | '생산' | '수출' | '수입' | '소비'
+      isRandomOrder: false,
+      shuffledIds: ROUTES_DATA.map(r => r.id),
+      currentRouteId: 'coal-prod',
+      showChoseong: false,
+      revealAll: false,
+      highlightCountry: '',
+      routeStates: {}
+    };
+
+    ROUTES_DATA.forEach(route => {
+      state.routeStates[route.id] = {
+        solved: new Array(route.stations.length).fill(false),
+        inputs: new Array(route.stations.length).fill(''),
+        completed: false
+      };
+    });
+
+    // =========================================================================
+    // 3. HELPER FUNCTIONS
+    // =========================================================================
+    const CHOSEONG_LIST = [
+      'ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ',
+      'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'
     ];
 
-    /**
-     * 2. 한글 초성 추출 유틸리티
-     */
-    function getInitialConsonants(str) {
-      const CHO = [
-        'ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ',
-        'ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'
-      ];
+    function getChoseong(str) {
       let result = '';
       for (let i = 0; i < str.length; i++) {
         const code = str.charCodeAt(i) - 44032;
         if (code >= 0 && code <= 11171) {
-          result += CHO[Math.floor(code / 588)];
+          result += CHOSEONG_LIST[Math.floor(code / 588)];
         } else {
           result += str[i];
         }
@@ -1003,170 +527,609 @@ document.addEventListener('click',function(event){
       return result;
     }
 
-    /**
-     * 3. 효과음 재생 (Tone.js 신디사이저 - 외부 오디오 파일 없이 깔끔한 효과음)
-     */
-    let synth = null;
-    function playSound(type) {
-      try {
-        if (typeof Tone === 'undefined') return;
-        if (!synth) {
-          synth = new Tone.PolySynth(Tone.Synth, {
-            oscillator: { type: 'triangle' },
-            envelope: { attack: 0.01, decay: 0.15, sustain: 0.05, release: 0.3 }
-          }).toDestination();
-          synth.volume.value = -10;
+    function normalizeText(text) {
+      return text.replace(/\s+/g, '').trim();
+    }
+
+    function isCorrectCountry(userInput, targetCountry) {
+      const cleanedInput = normalizeText(userInput);
+      if (!cleanedInput) return false;
+      if (cleanedInput === normalizeText(targetCountry)) return true;
+
+      const aliases = COUNTRY_ALIASES[targetCountry];
+      if (aliases) {
+        return aliases.some(alias => normalizeText(alias) === cleanedInput);
+      }
+      return false;
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getActiveRouteList() {
+      const baseList = state.isRandomOrder
+        ? state.shuffledIds.map(id => ROUTES_DATA.find(r => r.id === id))
+        : ROUTES_DATA;
+
+      return baseList.filter(r => {
+        const matchRes = state.selectedResource === 'all' || r.resource === state.selectedResource;
+        const matchMet = state.selectedMetric === 'all' || r.metric === state.selectedMetric;
+        return matchRes && matchMet;
+      });
+    }
+
+    function getCurrentRoute() {
+      return ROUTES_DATA.find(r => r.id === state.currentRouteId) || ROUTES_DATA[0];
+    }
+
+    function updateOverallProgressBadge() {
+      const completedCount = Object.values(state.routeStates).filter(s => s.completed).length;
+      document.getElementById('completedCountText').textContent = completedCount;
+      document.getElementById('mobileProgressBadge').textContent = `운행 완료 ${completedCount} / 12`;
+    }
+
+    // =========================================================================
+    // 4. FILTER, SHUFFLE & MODE HANDLERS
+    // =========================================================================
+    function updateFilterButtonStyles() {
+      // Row 1: Resource buttons
+      document.querySelectorAll('.res-btn').forEach(btn => {
+        const res = btn.getAttribute('data-res');
+        const isSelected = state.selectedResource === res;
+
+        btn.className = 'res-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition';
+        if (isSelected) {
+          if (res === '석탄') {
+            btn.classList.add('bg-[#334155]', 'text-white', 'border-[#334155]', 'shadow-xs');
+          } else if (res === '석유') {
+            btn.classList.add('bg-[#059669]', 'text-white', 'border-[#059669]', 'shadow-xs');
+          } else if (res === '천연가스') {
+            btn.classList.add('bg-[#2563eb]', 'text-white', 'border-[#2563eb]', 'shadow-xs');
+          } else {
+            btn.classList.add('bg-slate-900', 'text-white', 'border-slate-900', 'shadow-xs');
+          }
+        } else {
+          btn.classList.add('bg-slate-50', 'text-slate-700', 'border-slate-200', 'hover:bg-slate-100');
         }
-        if (Tone.context.state !== 'running') {
-          Tone.start();
+      });
+
+      // Row 2: Metric buttons
+      document.querySelectorAll('.met-btn').forEach(btn => {
+        const met = btn.getAttribute('data-met');
+        const isSelected = state.selectedMetric === met;
+
+        btn.className = 'met-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition';
+        if (isSelected) {
+          btn.classList.add('bg-slate-900', 'text-white', 'border-slate-900', 'shadow-xs');
+        } else {
+          btn.classList.add('bg-slate-50', 'text-slate-700', 'border-slate-200', 'hover:bg-slate-100');
         }
-        const now = Tone.now();
-        if (type === 'correct') {
-          synth.triggerAttackRelease('C5', '16n', now);
-          synth.triggerAttackRelease('E5', '16n', now + 0.07);
-        } else if (type === 'wrong') {
-          synth.triggerAttackRelease('G3', '16n', now);
-          synth.triggerAttackRelease('F#3', '16n', now + 0.08);
-        } else if (type === 'clear') {
-          synth.triggerAttackRelease('C5', '16n', now);
-          synth.triggerAttackRelease('E5', '16n', now + 0.08);
-          synth.triggerAttackRelease('G5', '16n', now + 0.16);
-          synth.triggerAttackRelease('C6', '8n', now + 0.24);
-        }
-      } catch (e) {
-        // 오디오 차단 환경에서도 게임 진행에 영향 없도록 무시
+      });
+
+      // Random order button
+      const btnRandom = document.getElementById('btnRandomOrder');
+      const btnRandomLabel = document.getElementById('btnRandomOrderLabel');
+      const btnReshuffle = document.getElementById('btnReshuffle');
+      const statusLabel = document.getElementById('routeListStatusLabel');
+
+      if (state.isRandomOrder) {
+        btnRandom.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold border transition flex items-center gap-2 shadow-xs bg-indigo-600 text-white border-indigo-600 hover:bg-indigo-700';
+        btnRandomLabel.textContent = '🎲 랜덤 순서 ON';
+        btnReshuffle.classList.remove('hidden');
+        statusLabel.innerHTML = `<span class="text-indigo-600 font-extrabold">🎲 랜덤 셔플 순서</span>로 노선이 배열되었습니다.`;
+      } else {
+        btnRandom.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold border transition flex items-center gap-2 shadow-2xs bg-slate-50 text-slate-800 border-slate-300 hover:bg-slate-100';
+        btnRandomLabel.textContent = '🎲 랜덤 순서';
+        btnReshuffle.classList.add('hidden');
+        statusLabel.textContent = '선택된 노선 목록 (기본 순서)';
       }
     }
 
-    /**
-     * 4. 게임 상태 관리 State
-     */
-    const state = {
-      mode: 'subway', // 'subway' | 'click'
-      filter: 'ALL',  // 'ALL' | '석탄' | '석유' | '천연가스'
-      currentQuestion: QUIZ_DATA[0],
-      score: 0,
-      streak: 0,
-      isCleared: false,
-
-      // 노선도 타이핑 모드 상태
-      subwayStrictOrder: false, // false: 자유 순서(지하철 노선도식), true: 1위부터 순서대로
-      revealedIndices: new Set(),
-      gaveUp: false,
-
-      // 순위 클릭 선택 모드 상태
-      clickNextRankIndex: 0, // 0이면 1위 찾는 중
-      clickOptions: [],
-      clickMistakes: 0
-    };
-
-    /**
-     * 5. DOM 요소 캐싱
-     */
-    const el = {
-      scoreDisplay: document.getElementById('scoreDisplay'),
-      streakDisplay: document.getElementById('streakDisplay'),
-      tabModeSubway: document.getElementById('tabModeSubway'),
-      tabModeClick: document.getElementById('tabModeClick'),
-      filterBtns: document.querySelectorAll('.filter-btn'),
-      topicSelector: document.getElementById('topicSelector'),
-      nextQuestionTopBtn: document.getElementById('nextQuestionTopBtn'),
-
-      questionHeaderCard: document.getElementById('questionHeaderCard'),
-      questionBadge: document.getElementById('questionBadge'),
-      questionProgressText: document.getElementById('questionProgressText'),
-      questionTitle: document.getElementById('questionTitle'),
-      questionSubtitle: document.getElementById('questionSubtitle'),
-      subwayOrderOptionBox: document.getElementById('subwayOrderOptionBox'),
-      btnOrderAny: document.getElementById('btnOrderAny'),
-      btnOrderStrict: document.getElementById('btnOrderStrict'),
-
-      // 노선도 모드
-      subwayModeContainer: document.getElementById('subwayModeContainer'),
-      subwayTrackLine: document.getElementById('subwayTrackLine'),
-      subwayStationsGrid: document.getElementById('subwayStationsGrid'),
-      subwayHintBanner: document.getElementById('subwayHintBanner'),
-      subwayInputForm: document.getElementById('subwayInputForm'),
-      countryTextInput: document.getElementById('countryTextInput'),
-      subwayFeedbackMsg: document.getElementById('subwayFeedbackMsg'),
-      subwayHintBtn: document.getElementById('subwayHintBtn'),
-      subwayGiveUpBtn: document.getElementById('subwayGiveUpBtn'),
-      subwayNextBtn: document.getElementById('subwayNextBtn'),
-
-      // 클릭 모드
-      clickModeContainer: document.getElementById('clickModeContainer'),
-      clickCurrentTargetBadge: document.getElementById('clickCurrentTargetBadge'),
-      clickMistakeCount: document.getElementById('clickMistakeCount'),
-      clickRankSlotsGrid: document.getElementById('clickRankSlotsGrid'),
-      clickPromptRankText: document.getElementById('clickPromptRankText'),
-      clickHintBadge: document.getElementById('clickHintBadge'),
-      clickOptionsGrid: document.getElementById('clickOptionsGrid'),
-      clickHintBtn: document.getElementById('clickHintBtn'),
-      clickResetBtn: document.getElementById('clickResetBtn'),
-      clickNextBtn: document.getElementById('clickNextBtn'),
-
-      // 공통 배너 & 모달
-      clearCelebrationBanner: document.getElementById('clearCelebrationBanner'),
-      clearBannerTitle: document.getElementById('clearBannerTitle'),
-      clearBannerDesc: document.getElementById('clearBannerDesc'),
-      bannerNextBtn: document.getElementById('bannerNextBtn'),
-
-      openStudyModalBtn: document.getElementById('openStudyModalBtn'),
-      closeStudyModalBtn: document.getElementById('closeStudyModalBtn'),
-      closeStudyModalBottomBtn: document.getElementById('closeStudyModalBottomBtn'),
-      studyModal: document.getElementById('studyModal'),
-      studySheetContent: document.getElementById('studySheetContent'),
-
-      copySourceBtn: document.getElementById('copySourceBtn'),
-      copyStatusToast: document.getElementById('copyStatusToast')
-    };
-
-    /**
-     * 6. 초기화 및 드롭다운/암기표 세팅
-     */
-    function initApp() {
-      // 주제 선택 드롭다운 채우기
-      QUIZ_DATA.forEach(item => {
-        const option = document.createElement('option');
-        option.value = item.id;
-        option.textContent = `${item.theme.icon} ${item.resource} - ${item.type} (1~${item.countries.length}위)`;
-        el.topicSelector.appendChild(option);
-      });
-
-      // 암기표 모달 내용 생성
-      renderStudySheet();
-
-      // 이벤트 바인딩
-      bindEvents();
-
-      // 첫 문제 시작
-      loadQuestion(QUIZ_DATA[0]);
+    function setResourceFilter(res) {
+      state.selectedResource = res;
+      syncActiveRouteWithFilters();
+      updateFilterButtonStyles();
+      renderRoutePills();
+      renderSubwayBoard();
+      focusFirstUnsolvedStation();
     }
 
-    function renderStudySheet() {
-      const groups = ['석탄', '석유', '천연가스'];
-      el.studySheetContent.innerHTML = groups.map(res => {
-        const items = QUIZ_DATA.filter(q => q.resource === res);
-        const badgeColor = res === '석탄' ? 'bg-slate-800' : (res === '석유' ? 'bg-amber-600' : 'bg-sky-600');
+    function setMetricFilter(met) {
+      state.selectedMetric = met;
+      syncActiveRouteWithFilters();
+      updateFilterButtonStyles();
+      renderRoutePills();
+      renderSubwayBoard();
+      focusFirstUnsolvedStation();
+    }
+
+    function toggleRandomOrder() {
+      state.isRandomOrder = !state.isRandomOrder;
+      if (state.isRandomOrder) {
+        state.shuffledIds = shuffleArray(ROUTES_DATA.map(r => r.id));
+        const activeList = getActiveRouteList();
+        if (activeList.length > 0) {
+          state.currentRouteId = activeList[0].id;
+        }
+      }
+      state.revealAll = false;
+      updateFilterButtonStyles();
+      renderRoutePills();
+      renderSubwayBoard();
+      focusFirstUnsolvedStation();
+    }
+
+    function reshuffleRoutes() {
+      state.shuffledIds = shuffleArray(ROUTES_DATA.map(r => r.id));
+      const activeList = getActiveRouteList();
+      if (activeList.length > 0) {
+        state.currentRouteId = activeList[0].id;
+      }
+      state.revealAll = false;
+      renderRoutePills();
+      renderSubwayBoard();
+      focusFirstUnsolvedStation();
+    }
+
+    function syncActiveRouteWithFilters() {
+      const activeList = getActiveRouteList();
+      if (activeList.length > 0 && !activeList.some(r => r.id === state.currentRouteId)) {
+        state.currentRouteId = activeList[0].id;
+      }
+      state.revealAll = false;
+    }
+
+    function setMode(newMode) {
+      state.mode = newMode;
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-slate-900', 'shadow-xs');
+        btn.classList.add('text-slate-600');
+      });
+      const activeBtn = document.getElementById(`tab-${newMode}`);
+      activeBtn.classList.add('bg-white', 'text-slate-900', 'shadow-xs');
+      activeBtn.classList.remove('text-slate-600');
+
+      const subwaySection = document.getElementById('subwaySection');
+      const viewSection = document.getElementById('viewSection');
+      const bannerText = document.getElementById('modeBannerText');
+      const btnChoseong = document.getElementById('btnChoseong');
+
+      if (newMode === 'view') {
+        subwaySection.classList.add('hidden');
+        viewSection.classList.remove('hidden');
+        renderFullReferenceView();
+      } else {
+        viewSection.classList.add('hidden');
+        subwaySection.classList.remove('hidden');
+
+        if (newMode === 'practice') {
+          bannerText.innerHTML = `<span class="text-indigo-600 font-bold">[연습 모드]</span> 역 칸 안의 옅은 회색 국가명을 보고 그대로 따라 치세요!`;
+          btnChoseong.classList.add('hidden');
+        } else {
+          bannerText.innerHTML = `1위역부터 종착역까지 순서대로 입력하고 Enter 또는 정확히 입력해 통과하세요!`;
+          btnChoseong.classList.remove('hidden');
+        }
+
+        renderSubwayBoard();
+        focusFirstUnsolvedStation();
+      }
+    }
+
+    function selectRoute(routeId) {
+      state.currentRouteId = routeId;
+      state.revealAll = false;
+      renderRoutePills();
+      renderSubwayBoard();
+      focusFirstUnsolvedStation();
+    }
+
+    function goToNextRoute() {
+      const list = getActiveRouteList();
+      if (list.length === 0) return;
+      const idx = list.findIndex(r => r.id === state.currentRouteId);
+      const nextRoute = list[(idx + 1) % list.length];
+      selectRoute(nextRoute.id);
+    }
+
+    function goToPrevRoute() {
+      const list = getActiveRouteList();
+      if (list.length === 0) return;
+      const idx = list.findIndex(r => r.id === state.currentRouteId);
+      const prevRoute = list[(idx - 1 + list.length) % list.length];
+      selectRoute(prevRoute.id);
+    }
+
+    function toggleChoseongHint() {
+      state.showChoseong = !state.showChoseong;
+      renderSubwayBoard();
+      focusFirstUnsolvedStation();
+    }
+
+    function toggleRevealAll() {
+      state.revealAll = !state.revealAll;
+      renderSubwayBoard();
+    }
+
+    function resetCurrentRoute() {
+      const route = getCurrentRoute();
+      state.routeStates[route.id] = {
+        solved: new Array(route.stations.length).fill(false),
+        inputs: new Array(route.stations.length).fill(''),
+        completed: false
+      };
+      state.revealAll = false;
+      updateOverallProgressBadge();
+      renderRoutePills();
+      renderSubwayBoard();
+      focusFirstUnsolvedStation();
+    }
+
+    // =========================================================================
+    // 5. RENDERING: ROUTE PILLS & SUBWAY BOARD
+    // =========================================================================
+    function renderRoutePills() {
+      const container = document.getElementById('routePillsContainer');
+      const activeList = getActiveRouteList();
+
+      container.innerHTML = activeList.map((route, orderIdx) => {
+        const isActive = route.id === state.currentRouteId;
+        const isDone = state.routeStates[route.id].completed;
+
+        let pillStyle = '';
+        if (isActive) {
+          pillStyle = `background-color: ${route.color}; color: #ffffff; border-color: ${route.color};`;
+        } else if (isDone) {
+          pillStyle = `background-color: #ecfdf5; color: #065f46; border-color: #6ee7b7;`;
+        } else {
+          pillStyle = `background-color: #ffffff; color: #334155; border-color: #e2e8f0;`;
+        }
+
         return `
-          <div class="border border-slate-200 rounded-2xl overflow-hidden">
-            <div class="${badgeColor} text-white px-4 py-2.5 font-black text-sm flex items-center justify-between">
-              <span>${items[0].theme.icon} ${res} 순위 정리</span>
-              <span class="text-xs font-medium text-white/80">1위부터 순서대로</span>
+          <button
+            onclick="selectRoute('${route.id}')"
+            style="${pillStyle}"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all flex items-center gap-1.5 shadow-2xs hover:opacity-95"
+          >
+            ${state.isRandomOrder ? `<span class="text-[11px] opacity-75 font-black">#${orderIdx + 1}</span>` : `<span>${route.icon}</span>`}
+            <span>${route.resource} · ${route.metric}</span>
+            ${isDone ? '<span class="text-xs">✅</span>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderSubwayBoard() {
+      const route = getCurrentRoute();
+      const rState = state.routeStates[route.id];
+
+      // Header Bar Styling
+      const headerBar = document.getElementById('routeHeaderBar');
+      headerBar.style.backgroundColor = route.color;
+
+      document.getElementById('routeBadgeIcon').textContent = route.icon;
+      document.getElementById('routeResourceTag').textContent = `${route.resource} 노선`;
+      document.getElementById('routeMetricTag').textContent = `${route.metric} 부문`;
+      document.getElementById('routeStationCount').textContent = `총 ${route.stations.length}개 역 (1위역 ~ ${route.stations.length}위 종착역)`;
+      document.getElementById('routeTitle').textContent = `${route.resource} · ${route.metric} 순위`;
+
+      // Hint & Reveal Buttons
+      const btnChoseong = document.getElementById('btnChoseong');
+      const btnChoseongLabel = document.getElementById('btnChoseongLabel');
+      if (state.showChoseong) {
+        btnChoseong.classList.add('bg-white', 'text-slate-900');
+        btnChoseong.classList.remove('bg-white/15', 'text-white');
+        btnChoseongLabel.textContent = '초성 힌트 ON';
+      } else {
+        btnChoseong.classList.remove('bg-white', 'text-slate-900');
+        btnChoseong.classList.add('bg-white/15', 'text-white');
+        btnChoseongLabel.textContent = '초성 힌트';
+      }
+
+      const btnReveal = document.getElementById('btnReveal');
+      const btnRevealLabel = document.getElementById('btnRevealLabel');
+      if (state.revealAll) {
+        btnReveal.classList.add('bg-amber-300', 'text-slate-950');
+        btnReveal.classList.remove('bg-white/15', 'text-white');
+        btnRevealLabel.textContent = '정답 숨기기';
+      } else {
+        btnReveal.classList.remove('bg-amber-300', 'text-slate-950');
+        btnReveal.classList.add('bg-white/15', 'text-white');
+        btnRevealLabel.textContent = '정답 공개';
+      }
+
+      // Progress Bar
+      const solvedCount = rState.solved.filter(Boolean).length;
+      const totalCount = route.stations.length;
+      const pct = Math.round((solvedCount / totalCount) * 100);
+      document.getElementById('routeProgressText').textContent = `${solvedCount} / ${totalCount} 역 통과`;
+      const fill = document.getElementById('routeProgressFill');
+      fill.style.width = `${pct}%`;
+      fill.style.backgroundColor = route.color;
+
+      // Completion Banner
+      const banner = document.getElementById('completionBanner');
+      if (rState.completed) {
+        document.getElementById('completionTitle').textContent = `운행 완료! [${route.resource} · ${route.metric}] 노선 완주`;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      // Render Subway Stations
+      const wrapper = document.getElementById('subwayStationsWrapper');
+      const firstUnsolvedIdx = rState.solved.findIndex(s => !s);
+
+      let stationsHTML = `<div class="relative flex flex-col space-y-3 sm:space-y-4 max-w-2xl mx-auto">`;
+
+      route.stations.forEach((country, idx) => {
+        const isSolved = rState.solved[idx];
+        const isRevealed = state.revealAll && !isSolved;
+        const isCurrentActive = idx === firstUnsolvedIdx && !state.revealAll;
+        const isLast = idx === route.stations.length - 1;
+
+        let placeholderText = isLast ? `${idx + 1}위 종착역 국가명 입력` : `${idx + 1}위역 국가명 입력`;
+        if (state.mode === 'practice') {
+          placeholderText = country;
+        } else if (state.showChoseong) {
+          placeholderText = `초성 힌트: ${getChoseong(country)}`;
+        }
+
+        let circleStyle = '';
+        if (isSolved) {
+          circleStyle = `background-color: ${route.color}; border-color: ${route.color}; color: #ffffff;`;
+        } else if (isCurrentActive) {
+          circleStyle = `background-color: #ffffff; border-color: ${route.color}; color: ${route.color};`;
+        } else {
+          circleStyle = `background-color: #ffffff; border-color: #cbd5e1; color: #64748b;`;
+        }
+
+        stationsHTML += `
+          <div class="relative flex items-center gap-3.5 sm:gap-5">
+            ${!isLast ? `
+              <div
+                class="absolute left-[21px] sm:left-[23px] top-11 bottom-[-16px] w-1.5 rounded-full transition-colors duration-300"
+                style="background-color: ${isSolved ? route.color : '#e2e8f0'};"
+              ></div>
+            ` : ''}
+
+            <!-- Station Rank Circle -->
+            <div
+              class="relative z-10 w-11 h-11 sm:w-12 sm:h-12 rounded-full border-4 flex flex-col items-center justify-center shrink-0 font-black transition-all shadow-2xs ${isCurrentActive ? 'scale-105 ring-4 ring-slate-100' : ''}"
+              style="${circleStyle}"
+            >
+              <span class="text-[10px] leading-none opacity-80 font-bold">RANK</span>
+              <span class="text-sm sm:text-base leading-tight">${idx + 1}</span>
             </div>
-            <div class="divide-y divide-slate-100 bg-white">
-              ${items.map(q => `
-                <div class="p-3.5 flex flex-col sm:flex-row sm:items-center gap-2">
-                  <span class="w-16 shrink-0 font-extrabold text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-center">
-                    ${q.type}
+
+            <!-- Station Box / Input Card -->
+            <div class="flex-1">
+              ${isSolved ? `
+                <div
+                  class="flex items-center justify-between px-4 py-3 sm:px-5 sm:py-3.5 rounded-2xl border-2 bg-white shadow-2xs animate-pop"
+                  style="border-color: ${route.color};"
+                >
+                  <div class="flex items-center gap-2.5">
+                    <span
+                      class="text-xs font-extrabold px-2 py-0.5 rounded-md text-white"
+                      style="background-color: ${route.color};"
+                    >
+                      ${idx + 1}위${isLast ? ' · 종착' : ''}
+                    </span>
+                    <span class="text-base sm:text-lg font-black text-slate-900 tracking-tight">
+                      ${country}
+                    </span>
+                  </div>
+                  <span class="text-xs font-extrabold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+                    ✓ 통과
                   </span>
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    ${q.countries.map((c, idx) => `
-                      <span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-                        <span class="text-indigo-600 font-mono-num">${idx + 1}위</span>
-                        <span>${c}</span>
+                </div>
+              ` : isRevealed ? `
+                <div class="flex items-center justify-between px-4 py-3 sm:px-5 sm:py-3.5 rounded-2xl border-2 border-amber-300 bg-amber-50/70">
+                  <div class="flex items-center gap-2.5">
+                    <span class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-amber-500 text-white">
+                      ${idx + 1}위${isLast ? ' · 종착' : ''}
+                    </span>
+                    <span class="text-base sm:text-lg font-black text-amber-950">
+                      ${country}
+                    </span>
+                  </div>
+                  <span class="text-xs font-bold text-amber-700">정답 공개됨</span>
+                </div>
+              ` : `
+                <div class="relative flex items-center">
+                  <input
+                    id="station-input-${idx}"
+                    type="text"
+                    autocomplete="off"
+                    value="${rState.inputs[idx] || ''}"
+                    placeholder="${placeholderText}"
+                    oninput="handleStationInput(${idx}, this)"
+                    onkeydown="handleStationKeydown(event, ${idx}, this)"
+                    class="w-full px-4 py-3 sm:px-5 sm:py-3.5 rounded-2xl border-2 text-base sm:text-lg font-bold transition-all focus:outline-none ${
+                      state.mode === 'practice'
+                        ? 'placeholder:text-slate-300 placeholder:font-extrabold bg-slate-50/60 focus:bg-white'
+                        : 'placeholder:text-slate-400 placeholder:font-medium bg-white'
+                    } ${
+                      isCurrentActive
+                        ? 'border-slate-800 shadow-xs ring-2 ring-slate-900/10'
+                        : 'border-slate-200 hover:border-slate-300'
+                    }"
+                  />
+                  ${state.mode === 'practice' ? `
+                    <span class="absolute right-4 text-[11px] font-bold text-slate-400 pointer-events-none">
+                      따라 치기
+                    </span>
+                  ` : state.showChoseong ? `
+                    <span class="absolute right-4 text-xs font-extrabold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md pointer-events-none">
+                      ${getChoseong(country)}
+                    </span>
+                  ` : ''}
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      });
+
+      stationsHTML += `</div>`;
+      wrapper.innerHTML = stationsHTML;
+    }
+
+    function focusFirstUnsolvedStation() {
+      if (state.mode === 'view' || state.revealAll) return;
+      const route = getCurrentRoute();
+      const rState = state.routeStates[route.id];
+      const nextIdx = rState.solved.findIndex(s => !s);
+      if (nextIdx !== -1) {
+        setTimeout(() => {
+          const el = document.getElementById(`station-input-${nextIdx}`);
+          if (el) el.focus();
+        }, 30);
+      }
+    }
+
+    // =========================================================================
+    // 6. INPUT VALIDATION & AUTO-ADVANCE
+    // =========================================================================
+    function handleStationInput(idx, inputEl) {
+      const route = getCurrentRoute();
+      const rState = state.routeStates[route.id];
+      const val = inputEl.value;
+      rState.inputs[idx] = val;
+
+      if (isCorrectCountry(val, route.stations[idx])) {
+        markStationSolved(idx);
+      }
+    }
+
+    function handleStationKeydown(event, idx, inputEl) {
+      if (event.isComposing || event.keyCode === 229) return;
+
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        const route = getCurrentRoute();
+        if (isCorrectCountry(inputEl.value, route.stations[idx])) {
+          markStationSolved(idx);
+        } else {
+          inputEl.classList.remove('animate-shake');
+          void inputEl.offsetWidth;
+          inputEl.classList.add('animate-shake', 'border-rose-400', 'bg-rose-50/40');
+          setTimeout(() => {
+            inputEl.classList.remove('border-rose-400', 'bg-rose-50/40');
+          }, 450);
+        }
+      }
+    }
+
+    function markStationSolved(idx) {
+      const route = getCurrentRoute();
+      const rState = state.routeStates[route.id];
+
+      rState.solved[idx] = true;
+      rState.inputs[idx] = route.stations[idx];
+
+      if (rState.solved.every(Boolean)) {
+        rState.completed = true;
+      }
+
+      updateOverallProgressBadge();
+      renderRoutePills();
+      renderSubwayBoard();
+      focusFirstUnsolvedStation();
+    }
+
+    // =========================================================================
+    // 7. FULL REFERENCE VIEW MODE (전체 열람 모드)
+    // =========================================================================
+    function renderFullReferenceView() {
+      const allCountries = new Set();
+      ROUTES_DATA.forEach(r => r.stations.forEach(c => allCountries.add(c)));
+      const sortedCountries = Array.from(allCountries);
+
+      const chipsContainer = document.getElementById('quickCountryChips');
+      chipsContainer.innerHTML = sortedCountries.map(country => {
+        const isSelected = normalizeText(state.highlightCountry) === normalizeText(country);
+        return `
+          <button
+            onclick="toggleQuickCountry('${country}')"
+            class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
+              isSelected
+                ? 'bg-amber-400 text-slate-950 border-amber-500 shadow-2xs'
+                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+            }"
+          >
+            ${country}
+          </button>
+        `;
+      }).join('');
+
+      const groups = [
+        { key: '석탄', title: '⚫ 석탄 노선 전체 순위', color: '#334155' },
+        { key: '석유', title: '🟢 석유 노선 전체 순위', color: '#059669' },
+        { key: '천연가스', title: '🔵 천연가스 노선 전체 순위', color: '#2563eb' }
+      ];
+
+      const container = document.getElementById('fullReferenceContainer');
+      const query = normalizeText(state.highlightCountry);
+
+      container.innerHTML = groups.map(group => {
+        const groupRoutes = ROUTES_DATA.filter(r => r.resource === group.key);
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="px-5 py-3.5 text-white font-extrabold text-base flex items-center justify-between" style="background-color: ${group.color};">
+              <span>${group.title}</span>
+              <span class="text-xs font-medium text-white/85">생산 · 수출 · 수입 · 소비</span>
+            </div>
+            <div class="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${groupRoutes.map(route => `
+                <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/50 hover:bg-white transition flex flex-col justify-between gap-3">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                      <span class="px-2.5 py-0.5 rounded-md text-xs font-black text-white" style="background-color: ${route.color};">
+                        ${route.resource}
                       </span>
-                    `).join('<span class="text-slate-300 text-xs">➔</span>')}
+                      <span class="font-extrabold text-slate-900 text-sm sm:text-base">
+                        ${route.metric} 순위
+                      </span>
+                    </div>
+                    <button
+                      onclick="jumpToRouteQuiz('${route.id}')"
+                      class="text-xs font-bold text-slate-500 hover:text-slate-900 underline underline-offset-2"
+                    >
+                      퀴즈 풀기 →
+                    </button>
+                  </div>
+
+                  <!-- Subway Station Flow -->
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    ${route.stations.map((country, idx) => {
+                      const isMatch = query && (
+                        normalizeText(country).includes(query) ||
+                        (COUNTRY_ALIASES[country] && COUNTRY_ALIASES[country].some(a => normalizeText(a).includes(query)))
+                      );
+
+                      return `
+                        <div class="flex items-center gap-1.5">
+                          <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs sm:text-sm font-bold transition-all ${
+                            isMatch
+                              ? 'bg-amber-300 border-amber-500 text-slate-950 scale-105 shadow-xs ring-2 ring-amber-400/50'
+                              : 'bg-white border-slate-200 text-slate-800'
+                          }">
+                            <span class="text-[11px] font-black opacity-60">${idx + 1}.</span>
+                            <span>${country}</span>
+                          </div>
+                          ${idx < route.stations.length - 1 ? '<span class="text-slate-300 font-bold text-xs">―</span>' : ''}
+                        </div>
+                      `;
+                    }).join('')}
                   </div>
                 </div>
               `).join('')}
@@ -1176,491 +1139,58 @@ document.addEventListener('click',function(event){
       }).join('');
     }
 
-    /**
-     * 7. 문제 로드 및 UI 렌더링
-     */
-    function loadQuestion(questionObj) {
-      state.currentQuestion = questionObj;
-      state.isCleared = false;
-      state.revealedIndices.clear();
-      state.gaveUp = false;
-
-      // 클릭 모드 초기화
-      state.clickNextRankIndex = 0;
-      state.clickMistakes = 0;
-      state.clickOptions = generateClickOptions(questionObj.countries);
-
-      // 드롭다운 동기화
-      el.topicSelector.value = questionObj.id;
-
-      // 공통 배너 숨기기
-      el.clearCelebrationBanner.classList.add('hidden');
-      el.subwayNextBtn.classList.add('hidden');
-      el.clickNextBtn.classList.add('hidden');
-      el.subwayHintBanner.classList.add('hidden');
-      el.clickHintBadge.classList.add('hidden');
-
-      // 헤더 테마 적용
-      el.questionHeaderCard.className = `rounded-2xl p-5 sm:p-6 text-white shadow-md transition-colors duration-300 ${questionObj.theme.bg}`;
-      el.questionBadge.textContent = `${questionObj.theme.icon} ${questionObj.lineName}`;
-      el.questionTitle.textContent = `${questionObj.resource} — ${questionObj.type}량 순위 (1위~${questionObj.countries.length}위)`;
-
-      updateModeUI();
-    }
-
-    function pickNextRandomQuestion() {
-      const pool = state.filter === 'ALL'
-        ? QUIZ_DATA
-        : QUIZ_DATA.filter(q => q.resource === state.filter);
-
-      // 현재 문제와 다른 문제를 우선 선택
-      const candidates = pool.filter(q => q.id !== state.currentQuestion.id);
-      const nextQ = candidates.length > 0
-        ? candidates[Math.floor(Math.random() * candidates.length)]
-        : pool[0];
-
-      loadQuestion(nextQ);
-    }
-
-    function updateModeUI() {
-      const q = state.currentQuestion;
-      const total = q.countries.length;
-
-      if (state.mode === 'subway') {
-        // 탭 스타일
-        el.tabModeSubway.className = 'py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 bg-white text-slate-900 shadow-sm';
-        el.tabModeClick.className = 'py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900';
-
-        el.subwayModeContainer.classList.remove('hidden');
-        el.clickModeContainer.classList.add('hidden');
-        el.subwayOrderOptionBox.classList.remove('hidden');
-
-        el.questionSubtitle.textContent = state.subwayStrictOrder
-          ? `1위부터 ${total}위까지 순서대로 정확히 입력하세요!`
-          : `순서에 상관없이 ${total}개 역(국가) 이름을 모두 입력해 노선을 개통하세요!`;
-
-        el.questionProgressText.textContent = `${state.revealedIndices.size} / ${total} 개통`;
-        renderSubwayStations();
-        setTimeout(() => el.countryTextInput.focus(), 50);
-
+    function handleHighlightSearch(value) {
+      state.highlightCountry = value;
+      const clearBtn = document.getElementById('clearHighlightBtn');
+      if (value.trim()) {
+        clearBtn.classList.remove('hidden');
       } else {
-        // 클릭 모드 탭 스타일
-        el.tabModeClick.className = 'py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 bg-white text-slate-900 shadow-sm';
-        el.tabModeSubway.className = 'py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900';
-
-        el.subwayModeContainer.classList.add('hidden');
-        el.clickModeContainer.classList.remove('hidden');
-        el.clickModeContainer.classList.add('flex');
-        el.subwayOrderOptionBox.classList.add('hidden');
-
-        el.questionSubtitle.textContent = `아래 보기 카드 중 1위부터 ${total}위까지 차례대로 클릭하세요!`;
-        el.questionProgressText.textContent = `${state.clickNextRankIndex} / ${total} 완료`;
-        renderClickModeBoard();
+        clearBtn.classList.add('hidden');
       }
+      renderFullReferenceView();
     }
 
-    /**
-     * 8. MODE 1: 지하철 노선도 타이핑 모드 렌더링 및 로직
-     */
-    function renderSubwayStations() {
-      const q = state.currentQuestion;
-      const total = q.countries.length;
-
-      // 노선 색깔 업데이트
-      el.subwayTrackLine.className = `hidden md:block absolute top-1/2 left-6 right-6 h-2.5 -translate-y-1/2 rounded-full z-0 transition-colors duration-300 ${q.theme.track}`;
-      el.questionProgressText.textContent = `${state.revealedIndices.size} / ${total} 개통`;
-
-      el.subwayStationsGrid.innerHTML = q.countries.map((country, idx) => {
-        const isRevealed = state.revealedIndices.has(idx);
-        const isNextTarget = state.subwayStrictOrder && !isRevealed && idx === state.revealedIndices.size;
-
-        if (isRevealed) {
-          return `
-            <div class="flex flex-col items-center animate-pop">
-              <div class="w-full md:w-28 py-3 px-2 rounded-2xl border-2 ${q.theme.stationActive} shadow-md flex flex-col items-center justify-center text-center transition-all">
-                <span class="text-[10px] font-mono-num font-extrabold uppercase opacity-80 mb-0.5">${idx + 1}위 역</span>
-                <span class="text-sm sm:text-base font-black tracking-tight break-keep">${country}</span>
-              </div>
-            </div>
-          `;
-        } else {
-          return `
-            <div class="flex flex-col items-center">
-              <div class="w-full md:w-28 py-3 px-2 rounded-2xl border-2 ${isNextTarget ? 'border-indigo-500 bg-indigo-50/70 animate-target-ring' : 'border-slate-300 bg-slate-50'} flex flex-col items-center justify-center text-center transition-all">
-                <span class="text-[10px] font-mono-num font-extrabold ${isNextTarget ? 'text-indigo-600' : 'text-slate-400'} mb-0.5">${idx + 1}위</span>
-                <span class="text-sm sm:text-base font-black ${isNextTarget ? 'text-indigo-500' : 'text-slate-300'}">?</span>
-              </div>
-            </div>
-          `;
-        }
-      }).join('');
-    }
-
-    function normalizeCountryInput(raw) {
-      const cleaned = raw.trim().replace(/\s+/g, '');
-      return COUNTRY_ALIASES[cleaned] || cleaned;
-    }
-
-    function handleSubwaySubmit(e) {
-      e.preventDefault();
-      if (state.isCleared) {
-        pickNextRandomQuestion();
-        return;
-      }
-
-      const rawVal = el.countryTextInput.value;
-      if (!rawVal.trim()) return;
-
-      const normalized = normalizeCountryInput(rawVal);
-      const q = state.currentQuestion;
-      el.countryTextInput.value = '';
-
-      if (state.subwayStrictOrder) {
-        // 1위부터 순서대로 입력 모드
-        const targetIdx = state.revealedIndices.size;
-        const targetCountry = q.countries[targetIdx];
-
-        if (normalized === targetCountry) {
-          state.revealedIndices.add(targetIdx);
-          el.subwayHintBanner.classList.add('hidden');
-          setSubwayFeedback('success', `정답! ${targetIdx + 1}위 [${targetCountry}] 역이 개통되었습니다.`);
-          playSound('correct');
-          renderSubwayStations();
-          checkSubwayClear();
-        } else {
-          setSubwayFeedback('error', `틀렸습니다! 현재 ${targetIdx + 1}위 국가를 입력해야 합니다. (입력값: ${rawVal})`);
-          el.countryTextInput.classList.add('animate-shake', 'border-rose-500');
-          setTimeout(() => el.countryTextInput.classList.remove('animate-shake', 'border-rose-500'), 380);
-          playSound('wrong');
-        }
+    function toggleQuickCountry(country) {
+      const input = document.getElementById('highlightSearchInput');
+      if (normalizeText(state.highlightCountry) === normalizeText(country)) {
+        state.highlightCountry = '';
+        input.value = '';
+        document.getElementById('clearHighlightBtn').classList.add('hidden');
       } else {
-        // 자유 순서(지하철 노선도식) 모드
-        const foundIdx = q.countries.findIndex(c => c === normalized);
-
-        if (foundIdx === -1) {
-          setSubwayFeedback('error', `[${rawVal}]은(는) ${q.resource} ${q.type} 상위 순위에 없습니다.`);
-          el.countryTextInput.classList.add('animate-shake', 'border-rose-500');
-          setTimeout(() => el.countryTextInput.classList.remove('animate-shake', 'border-rose-500'), 380);
-          playSound('wrong');
-        } else if (state.revealedIndices.has(foundIdx)) {
-          setSubwayFeedback('warn', `이미 개통된 역입니다! (${foundIdx + 1}위 ${q.countries[foundIdx]})`);
-          playSound('wrong');
-        } else {
-          state.revealedIndices.add(foundIdx);
-          el.subwayHintBanner.classList.add('hidden');
-          setSubwayFeedback('success', `나이스! ${foundIdx + 1}위 [${q.countries[foundIdx]}] 역 개통 완료!`);
-          playSound('correct');
-          renderSubwayStations();
-          checkSubwayClear();
-        }
+        state.highlightCountry = country;
+        input.value = country;
+        document.getElementById('clearHighlightBtn').classList.remove('hidden');
       }
+      renderFullReferenceView();
     }
 
-    function setSubwayFeedback(type, text) {
-      if (type === 'success') {
-        el.subwayFeedbackMsg.className = 'min-h-[24px] text-xs sm:text-sm font-bold text-emerald-600 flex items-center gap-1.5';
-        el.subwayFeedbackMsg.innerHTML = `<span>✅</span><span>${text}</span>`;
-      } else if (type === 'error') {
-        el.subwayFeedbackMsg.className = 'min-h-[24px] text-xs sm:text-sm font-bold text-rose-600 flex items-center gap-1.5';
-        el.subwayFeedbackMsg.innerHTML = `<span>❌</span><span>${text}</span>`;
-      } else {
-        el.subwayFeedbackMsg.className = 'min-h-[24px] text-xs sm:text-sm font-bold text-amber-600 flex items-center gap-1.5';
-        el.subwayFeedbackMsg.innerHTML = `<span>⚠️</span><span>${text}</span>`;
-      }
+    function clearHighlight() {
+      state.highlightCountry = '';
+      document.getElementById('highlightSearchInput').value = '';
+      document.getElementById('clearHighlightBtn').classList.add('hidden');
+      renderFullReferenceView();
     }
 
-    function checkSubwayClear() {
-      const q = state.currentQuestion;
-      if (state.revealedIndices.size === q.countries.length) {
-        state.isCleared = true;
-        if (!state.gaveUp) {
-          state.score += 1;
-          state.streak += 1;
-          updateScoreBoard();
-          playSound('clear');
-          showClearBanner(
-            `${q.lineName} 전 구간 개통 성공!`,
-            `1위(${q.countries[0]})부터 ${q.countries.length}위(${q.countries[q.countries.length - 1]})까지 모두 맞혔습니다.`
-          );
-        } else {
-          showClearBanner(
-            `정답이 모두 공개되었습니다`,
-            `순위를 눈에 익힌 뒤 다음 문제에 다시 도전해 보세요!`
-          );
-        }
-        el.subwayNextBtn.classList.remove('hidden');
-      }
+    function jumpToRouteQuiz(routeId) {
+      state.currentRouteId = routeId;
+      state.selectedResource = 'all';
+      state.selectedMetric = 'all';
+      updateFilterButtonStyles();
+      setMode('quiz');
+      renderRoutePills();
     }
 
-    /**
-     * 9. MODE 2: 순위 클릭 선택 모드 렌더링 및 로직
-     */
-    function generateClickOptions(correctList) {
-      // 정답 국가들 + 함정 국가 5개 섞기
-      const availableDistractors = DISTRACTOR_COUNTRIES.filter(c => !correctList.includes(c));
-      const shuffledDistractors = [...availableDistractors].sort(() => Math.random() - 0.5).slice(0, 5);
-      const combined = [...correctList, ...shuffledDistractors];
-      return combined.sort(() => Math.random() - 0.5);
-    }
-
-    function renderClickModeBoard() {
-      const q = state.currentQuestion;
-      const total = q.countries.length;
-
-      el.questionProgressText.textContent = `${state.clickNextRankIndex} / ${total} 완료`;
-      el.clickMistakeCount.textContent = state.clickMistakes;
-
-      if (state.clickNextRankIndex < total) {
-        el.clickCurrentTargetBadge.textContent = `${state.clickNextRankIndex + 1}위`;
-        el.clickPromptRankText.textContent = `${state.clickNextRankIndex + 1}위`;
-      } else {
-        el.clickCurrentTargetBadge.textContent = '모두 완료!';
-        el.clickPromptRankText.textContent = '모든 순위';
-      }
-
-      // 상단 1위~N위 슬롯 렌더링
-      el.clickRankSlotsGrid.innerHTML = q.countries.map((country, idx) => {
-        const isFilled = idx < state.clickNextRankIndex;
-        const isCurrent = idx === state.clickNextRankIndex;
-
-        if (isFilled) {
-          return `
-            <div class="p-3 rounded-xl border-2 ${q.theme.stationActive} flex items-center justify-between shadow-sm animate-pop">
-              <span class="text-xs font-mono-num font-extrabold opacity-85">${idx + 1}위</span>
-              <span class="text-sm font-black">${country}</span>
-              <span class="text-xs">✓</span>
-            </div>
-          `;
-        } else {
-          return `
-            <div class="p-3 rounded-xl border-2 ${isCurrent ? 'border-indigo-500 bg-indigo-50/70 animate-target-ring' : 'border-dashed border-slate-300 bg-slate-50'} flex items-center justify-between">
-              <span class="text-xs font-mono-num font-extrabold ${isCurrent ? 'text-indigo-600' : 'text-slate-400'}">${idx + 1}위</span>
-              <span class="text-xs font-bold ${isCurrent ? 'text-indigo-500' : 'text-slate-300'}">${isCurrent ? '선택 대기' : '?'}</span>
-              <span class="w-3"></span>
-            </div>
-          `;
-        }
-      }).join('');
-
-      // 하단 국가 선택 카드 렌더링
-      const alreadyPicked = new Set(q.countries.slice(0, state.clickNextRankIndex));
-
-      el.clickOptionsGrid.innerHTML = state.clickOptions.map(country => {
-        const isUsed = alreadyPicked.has(country);
-        if (isUsed) {
-          return `
-            <button
-              type="button"
-              disabled
-              class="py-3.5 px-3 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-600 font-bold text-sm opacity-60 cursor-not-allowed flex items-center justify-center gap-1.5"
-            >
-              <span>✓</span>
-              <span>${country}</span>
-            </button>
-          `;
-        } else {
-          return `
-            <button
-              type="button"
-              data-country="${country}"
-              class="click-option-btn py-3.5 px-3 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-500 hover:bg-indigo-50/40 active:scale-95 text-slate-800 font-extrabold text-sm shadow-sm transition"
-            >
-              ${country}
-            </button>
-          `;
-        }
-      }).join('');
-
-      // 카드 클릭 이벤트 재연결
-      document.querySelectorAll('.click-option-btn').forEach(btn => {
-        btn.addEventListener('click', () => handleClickOption(btn));
-      });
-    }
-
-    function handleClickOption(btnEl) {
-      if (state.isCleared) return;
-
-      const selectedCountry = btnEl.getAttribute('data-country');
-      const q = state.currentQuestion;
-      const expectedCountry = q.countries[state.clickNextRankIndex];
-
-      if (selectedCountry === expectedCountry) {
-        state.clickNextRankIndex += 1;
-        el.clickHintBadge.classList.add('hidden');
-        playSound('correct');
-        renderClickModeBoard();
-
-        if (state.clickNextRankIndex === q.countries.length) {
-          state.isCleared = true;
-          state.score += 1;
-          state.streak += 1;
-          updateScoreBoard();
-          playSound('clear');
-          el.clickNextBtn.classList.remove('hidden');
-          showClearBanner(
-            `${q.resource} ${q.type} 순위 100% 정복!`,
-            `오답 ${state.clickMistakes}회로 1위부터 ${q.countries.length}위까지 순서대로 모두 골랐습니다.`
-          );
-        }
-      } else {
-        state.clickMistakes += 1;
-        state.streak = 0;
-        updateScoreBoard();
-        el.clickMistakeCount.textContent = state.clickMistakes;
-        playSound('wrong');
-
-        btnEl.classList.add('animate-shake', 'border-rose-500', 'bg-rose-50', 'text-rose-700');
-        setTimeout(() => {
-          btnEl.classList.remove('animate-shake', 'border-rose-500', 'bg-rose-50', 'text-rose-700');
-        }, 400);
-      }
-    }
-
-    /**
-     * 10. 공통 헬퍼 함수 (점수판, 배너, 이벤트)
-     */
-    function updateScoreBoard() {
-      el.scoreDisplay.textContent = state.score;
-      el.streakDisplay.textContent = state.streak;
-    }
-
-    function showClearBanner(title, desc) {
-      el.clearBannerTitle.textContent = title;
-      el.clearBannerDesc.textContent = desc;
-      el.clearCelebrationBanner.classList.remove('hidden');
-    }
-
-    function bindEvents() {
-      // 모드 전환 탭
-      el.tabModeSubway.addEventListener('click', () => {
-        state.mode = 'subway';
-        loadQuestion(state.currentQuestion);
-      });
-
-      el.tabModeClick.addEventListener('click', () => {
-        state.mode = 'click';
-        loadQuestion(state.currentQuestion);
-      });
-
-      // 자원 필터 버튼
-      el.filterBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.filter = btn.getAttribute('data-filter');
-          el.filterBtns.forEach(b => {
-            b.className = 'filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
-          });
-          btn.className = 'filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition';
-          pickNextRandomQuestion();
-        });
-      });
-
-      // 드롭다운 직접 문제 변경
-      el.topicSelector.addEventListener('change', (e) => {
-        const selected = QUIZ_DATA.find(q => q.id === e.target.value);
-        if (selected) loadQuestion(selected);
-      });
-
-      el.nextQuestionTopBtn.addEventListener('click', pickNextRandomQuestion);
-      el.subwayNextBtn.addEventListener('click', pickNextRandomQuestion);
-      el.clickNextBtn.addEventListener('click', pickNextRandomQuestion);
-      el.bannerNextBtn.addEventListener('click', pickNextRandomQuestion);
-
-      // 노선도 순서 토글 (자유 순서 vs 1위부터 차례대로)
-      el.btnOrderAny.addEventListener('click', () => {
-        state.subwayStrictOrder = false;
-        el.btnOrderAny.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-slate-900 transition';
-        el.btnOrderStrict.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-white/80 hover:text-white transition';
-        loadQuestion(state.currentQuestion);
-      });
-
-      el.btnOrderStrict.addEventListener('click', () => {
-        state.subwayStrictOrder = true;
-        el.btnOrderStrict.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-slate-900 transition';
-        el.btnOrderAny.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-white/80 hover:text-white transition';
-        loadQuestion(state.currentQuestion);
-      });
-
-      // 노선도 폼 제출
-      el.subwayInputForm.addEventListener('submit', handleSubwaySubmit);
-
-      // 노선도 힌트 버튼 (아직 안 맞힌 역 중 가장 높은 순위의 초성 표시)
-      el.subwayHintBtn.addEventListener('click', () => {
-        if (state.isCleared) return;
-        const q = state.currentQuestion;
-        for (let i = 0; i < q.countries.length; i++) {
-          if (!state.revealedIndices.has(i)) {
-            const chosung = getInitialConsonants(q.countries[i]);
-            el.subwayHintBanner.textContent = `💡 ${i + 1}위 역 초성 힌트: [ ${chosung} ]`;
-            el.subwayHintBanner.classList.remove('hidden');
-            el.countryTextInput.focus();
-            break;
-          }
-        }
-      });
-
-      // 노선도 정답 공개 버튼
-      el.subwayGiveUpBtn.addEventListener('click', () => {
-        if (state.isCleared) return;
-        state.gaveUp = true;
-        state.streak = 0;
-        updateScoreBoard();
-        const q = state.currentQuestion;
-        q.countries.forEach((_, idx) => state.revealedIndices.add(idx));
-        renderSubwayStations();
-        checkSubwayClear();
-      });
-
-      // 클릭 모드 힌트 버튼
-      el.clickHintBtn.addEventListener('click', () => {
-        if (state.isCleared) return;
-        const q = state.currentQuestion;
-        const nextCountry = q.countries[state.clickNextRankIndex];
-        const chosung = getInitialConsonants(nextCountry);
-        el.clickHintBadge.textContent = `💡 ${state.clickNextRankIndex + 1}위 초성: [ ${chosung} ]`;
-        el.clickHintBadge.classList.remove('hidden');
-      });
-
-      // 클릭 모드 현재 문제 초기화
-      el.clickResetBtn.addEventListener('click', () => {
-        loadQuestion(state.currentQuestion);
-      });
-
-      // 암기표 모달 열기/닫기
-      el.openStudyModalBtn.addEventListener('click', () => {
-        el.studyModal.classList.remove('hidden');
-        el.studyModal.classList.add('flex');
-      });
-
-      const closeModal = () => {
-        el.studyModal.classList.add('hidden');
-        el.studyModal.classList.remove('flex');
-      };
-      el.closeStudyModalBtn.addEventListener('click', closeModal);
-      el.closeStudyModalBottomBtn.addEventListener('click', closeModal);
-      el.studyModal.addEventListener('click', (e) => {
-        if (e.target === el.studyModal) closeModal();
-      });
-
-      // GitHub 업로드용 전체 HTML 소스 복사
-      el.copySourceBtn.addEventListener('click', () => {
-        const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-        const tempTextarea = document.createElement('textarea');
-        tempTextarea.value = fullHtml;
-        document.body.appendChild(tempTextarea);
-        tempTextarea.select();
-        try {
-          document.execCommand('copy');
-          el.copyStatusToast.classList.remove('hidden');
-          setTimeout(() => el.copyStatusToast.classList.add('hidden'), 2500);
-        } catch (err) {
-          // 무시
-        }
-        document.body.removeChild(tempTextarea);
-      });
-    }
-
-    // 앱 시작
-    window.addEventListener('DOMContentLoaded', initApp);
+    // =========================================================================
+    // 8. INITIALIZATION
+    // =========================================================================
+    window.onload = function () {
+      updateOverallProgressBadge();
+      updateFilterButtonStyles();
+      renderRoutePills();
+      renderSubwayBoard();
+      focusFirstUnsolvedStation();
+    };
   </script>
-
-</body></html>
+</body>
+</html>
+```
